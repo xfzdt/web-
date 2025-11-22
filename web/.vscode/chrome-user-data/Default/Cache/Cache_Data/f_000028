@@ -1,0 +1,737 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/Login.vue");/* unplugin-vue-components disabled */import { ElSelect as __unplugin_components_8 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_select_style_index.js?v=b5330cb4";
+import { ElOption as __unplugin_components_7 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_option_style_index.js?v=b5330cb4";
+import { ElForm as __unplugin_components_6 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_form_style_index.js?v=b5330cb4";
+import { ElButton as __unplugin_components_5 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_button_style_index.js?v=b5330cb4";
+import { ElCheckbox as __unplugin_components_4 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_checkbox_style_index.js?v=b5330cb4";
+import { ElRow as __unplugin_components_3 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_row_style_index.js?v=b5330cb4";
+import { ElCol as __unplugin_components_2 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_col_style_index.js?v=b5330cb4";
+import { ElFormItem as __unplugin_components_1 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_form-item_style_index.js?v=b5330cb4";
+import { ElInput as __unplugin_components_0 } from "/node_modules/.vite/deps/element-plus_es.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=b5330cb4";import "/node_modules/.vite/deps/element-plus_es_components_input_style_index.js?v=b5330cb4";
+import { ref, reactive, onMounted } from "/node_modules/.vite/deps/vue.js?v=b5330cb4"
+import { ElMessage } from "/node_modules/.vite/deps/element-plus.js?v=b5330cb4"
+
+// 导入可能需要的服务
+// import { getValidateCode, login, resetPassword, registerUser } from '../services/authService'
+// import { useAppStore } from '../stores/app'
+// import Base64 from '../tools/Base64'
+
+// 页面类型（1：登录，2：重置密码，3：注册）
+
+const _sfc_main = {
+  __name: 'Login',
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const pageType = ref(1)
+
+// 表单数据
+const loginForm = reactive({
+  username: '',
+  password: '',
+  valiCode: ''
+})
+
+const resetForm = reactive({
+  username: '',
+  email: '',
+  valiCode: ''
+})
+
+const registerForm = reactive({
+  username: '',
+  perName: '',
+  password: '',
+  email: '',
+  role: 'STUDENT',
+  valiCode: ''
+})
+
+// 表单引用
+const loginFormRef = ref(null)
+const resetFormRef = ref(null)
+const registerFormRef = ref(null)
+
+// 其他状态
+const loading = ref(false)
+const remember = ref(true)
+const id = ref(0)
+const img = ref('')
+
+// 表单验证规则
+const loginRules = {
+  username: [
+    { required: true, message: '请输入账号', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' }
+  ],
+  valiCode: [
+    { required: true, message: '请输入验证码', trigger: 'blur' }
+  ]
+}
+
+const resetRules = {
+  username: [
+    { required: true, message: '请输入登录账号', trigger: 'blur' }
+  ],
+  email: [
+    { required: true, message: '请输入邮箱', trigger: 'blur' },
+    { type: 'email', message: '请输入有效的邮箱地址', trigger: 'blur' }
+  ],
+  valiCode: [
+    { required: true, message: '请输入验证码', trigger: 'blur' }
+  ]
+}
+
+const registerRules = {
+  username: [
+    { required: true, message: '请输入账号', trigger: 'blur' }
+  ],
+  perName: [
+    { required: true, message: '请输入姓名', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+  ],
+  email: [
+    { required: true, message: '请输入邮箱', trigger: 'blur' },
+    { type: 'email', message: '请输入有效的邮箱地址', trigger: 'blur' }
+  ],
+  role: [
+    { required: true, message: '请选择角色', trigger: 'change' }
+  ],
+  valiCode: [
+    { required: true, message: '请输入验证码', trigger: 'blur' }
+  ]
+}
+
+// 切换到忘记密码页面
+const forgetPass = () => {
+  pageType.value = 2
+}
+
+// 切换到注册页面
+const pageRegister = () => {
+  pageType.value = 3
+}
+
+// 返回登录页面
+const backLogin = () => {
+  pageType.value = 1
+}
+
+// 刷新验证码
+const changeValiCode = async () => {
+  try {
+    // 实际项目中替换为真实的API调用
+    // const res = await getValidateCode()
+    // id.value = res.validateCodeId
+    // img.value = res.img
+    
+    // 模拟验证码数据
+    id.value = Math.random().toString(36).substr(2, 9)
+    img.value = `/api/validateCode?${Date.now()}` // 模拟验证码图片URL
+    
+    // 根据当前页面类型清空对应的验证码
+    if (pageType.value === 1) {
+      loginForm.valiCode = ''
+    } else if (pageType.value === 2) {
+      resetForm.valiCode = ''
+    } else if (pageType.value === 3) {
+      registerForm.valiCode = ''
+    }
+  } catch (error) {
+    ElMessage.error('获取验证码失败')
+    console.error('获取验证码失败:', error)
+  }
+}
+
+// 登录提交
+const loginSubmit = async () => {
+  if (!loginFormRef.value) return
+  
+  try {
+    await loginFormRef.value.validate()
+    loading.value = true
+    
+    // 实际项目中替换为真实的API调用
+    // const res = await login({
+    //   ...loginForm,
+    //   validateCodeId: id.value
+    // })
+    
+    // 模拟登录成功
+    setTimeout(() => {
+      ElMessage.success('登录成功')
+      loading.value = false
+      
+      // 记住密码功能
+      // const store = useAppStore()
+      // if (remember.value) {
+      //   store.setRemember(true)
+      //   store.setUsernameSave(Base64.encode(loginForm.username))
+      //   store.setPasswordSave(Base64.encode(loginForm.password))
+      // } else {
+      //   store.setRemember(false)
+      //   store.setUsernameSave('')
+      //   store.setPasswordSave('')
+      // }
+      
+      // 跳转到首页
+      // router.push('/')
+    }, 1000)
+  } catch (error) {
+    loading.value = false
+    ElMessage.error('登录失败，请检查账号密码')
+    console.error('登录失败:', error)
+  }
+}
+
+// 初始密码
+const initPassword = async () => {
+  if (!resetFormRef.value) return
+  
+  try {
+    await resetFormRef.value.validate()
+    loading.value = true
+    
+    // 实际项目中替换为真实的API调用
+    // const res = await resetPassword({
+    //   ...resetForm,
+    //   validateCodeId: id.value
+    // })
+    
+    // 模拟重置成功
+    setTimeout(() => {
+      ElMessage.success('密码已重置，请查收邮件')
+      loading.value = false
+      backLogin()
+    }, 1000)
+  } catch (error) {
+    loading.value = false
+    ElMessage.error('重置失败，请检查信息')
+    console.error('重置密码失败:', error)
+  }
+}
+
+// 用户注册
+const register = async () => {
+  if (!registerFormRef.value) return
+  
+  try {
+    await registerFormRef.value.validate()
+    loading.value = true
+    
+    // 实际项目中替换为真实的API调用
+    // const res = await registerUser({
+    //   ...registerForm,
+    //   validateCodeId: id.value
+    // })
+    
+    // 模拟注册成功
+    setTimeout(() => {
+      ElMessage.success('注册成功')
+      loading.value = false
+      backLogin()
+    }, 1000)
+  } catch (error) {
+    loading.value = false
+    ElMessage.error('注册失败，请检查信息')
+    console.error('注册失败:', error)
+  }
+}
+
+// 页面加载时获取验证码
+onMounted(async () => {
+  await changeValiCode()
+  
+  // 实际项目中恢复记住密码功能
+  // const store = useAppStore()
+  // if (store.remember && store.usernameSave && store.passwordSave) {
+  //   try {
+  //     loginForm.username = Base64.decode(store.usernameSave)
+  //     loginForm.password = Base64.decode(store.passwordSave)
+  //     remember.value = true
+  //   } catch (e) {
+  //     console.error('解码保存的登录信息失败:', e)
+  //   }
+  // }
+})
+
+const __returned__ = { pageType, loginForm, resetForm, registerForm, loginFormRef, resetFormRef, registerFormRef, loading, remember, id, img, loginRules, resetRules, registerRules, forgetPass, pageRegister, backLogin, changeValiCode, loginSubmit, initPassword, register, ref, reactive, onMounted, get ElMessage() { return ElMessage } }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}
+import { createCommentVNode as _createCommentVNode, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, createVNode as _createVNode, withCtx as _withCtx, createTextVNode as _createTextVNode, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "/node_modules/.vite/deps/vue.js?v=b5330cb4"
+import _imports_0 from "/sdu.png?import"
+
+
+const _hoisted_1 = { class: "login-container" }
+const _hoisted_2 = { class: "login-form-wrapper" }
+const _hoisted_3 = {
+  key: 0,
+  class: "form-content"
+}
+const _hoisted_4 = ["src"]
+const _hoisted_5 = { class: "login-options" }
+const _hoisted_6 = { class: "register-wechat-options" }
+const _hoisted_7 = { key: 1 }
+const _hoisted_8 = { style: {"display":"flex","gap":"10px"} }
+const _hoisted_9 = ["src"]
+const _hoisted_10 = { class: "form-actions" }
+const _hoisted_11 = { key: 2 }
+const _hoisted_12 = { style: {"display":"flex","gap":"10px"} }
+const _hoisted_13 = ["src"]
+const _hoisted_14 = { class: "form-actions" }
+
+function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
+  const _component_el_input = __unplugin_components_0
+  const _component_el_form_item = __unplugin_components_1
+  const _component_el_col = __unplugin_components_2
+  const _component_el_row = __unplugin_components_3
+  const _component_el_checkbox = __unplugin_components_4
+  const _component_el_button = __unplugin_components_5
+  const _component_el_form = __unplugin_components_6
+  const _component_el_option = __unplugin_components_7
+  const _component_el_select = __unplugin_components_8
+
+  return (_openBlock(), _createElementBlock("div", _hoisted_1, [
+    _createElementVNode("div", _hoisted_2, [
+      _createCommentVNode(" 标题区域 "),
+      _cache[35] || (_cache[35] = _createElementVNode("div", { class: "login-header" }, [
+        _createElementVNode("div", { class: "logo-area" }, [
+          _createElementVNode("img", {
+            src: _imports_0,
+            alt: "山东大学",
+            class: "logo"
+          }),
+          _createElementVNode("h2", { class: "system-title" }, "教务管理系统")
+        ])
+      ], -1 /* CACHED */)),
+      _createCommentVNode(" 用户登录表单内容 "),
+      ($setup.pageType === 1)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_3, [
+            _createVNode(_component_el_form, {
+              model: $setup.loginForm,
+              rules: $setup.loginRules,
+              ref: "loginFormRef",
+              class: "login-form"
+            }, {
+              default: _withCtx(() => [
+                _createVNode(_component_el_form_item, null, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.loginForm.username,
+                      "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => (($setup.loginForm.username) = $event)),
+                      placeholder: "请输入账号",
+                      "prefix-icon": "el-icon-user",
+                      "prefix-icon-style": {color: '#165DFF'},
+                      class: "modern-input"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, null, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.loginForm.password,
+                      "onUpdate:modelValue": _cache[1] || (_cache[1] = $event => (($setup.loginForm.password) = $event)),
+                      type: "password",
+                      placeholder: "请输入密码",
+                      "prefix-icon": "el-icon-lock",
+                      "prefix-icon-style": {color: '#165DFF'},
+                      class: "modern-input"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, null, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_row, { span: 24 }, {
+                      default: _withCtx(() => [
+                        _createVNode(_component_el_col, { span: 14 }, {
+                          default: _withCtx(() => [
+                            _createVNode(_component_el_input, {
+                              modelValue: $setup.loginForm.valiCode,
+                              "onUpdate:modelValue": _cache[2] || (_cache[2] = $event => (($setup.loginForm.valiCode) = $event)),
+                              placeholder: "请输入验证码",
+                              "prefix-icon": "el-icon-check",
+                              "prefix-icon-style": {color: '#165DFF'},
+                              class: "modern-input"
+                            }, null, 8 /* PROPS */, ["modelValue"])
+                          ]),
+                          _: 1 /* STABLE */
+                        }),
+                        _createVNode(_component_el_col, {
+                          span: 10,
+                          style: {"padding-left":"10px"}
+                        }, {
+                          default: _withCtx(() => [
+                            _createElementVNode("img", {
+                              onClick: _cache[3] || (_cache[3] = $event => ($setup.changeValiCode())),
+                              class: "code-image",
+                              src: $setup.img,
+                              style: {"cursor":"pointer","height":"40px","width":"100%","object-fit":"cover","border-radius":"4px"}
+                            }, null, 8 /* PROPS */, _hoisted_4)
+                          ]),
+                          _: 1 /* STABLE */
+                        })
+                      ]),
+                      _: 1 /* STABLE */
+                    })
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, null, {
+                  default: _withCtx(() => [
+                    _createElementVNode("div", _hoisted_5, [
+                      _createVNode(_component_el_checkbox, {
+                        modelValue: $setup.remember,
+                        "onUpdate:modelValue": _cache[4] || (_cache[4] = $event => (($setup.remember) = $event)),
+                        class: "remember-checkbox"
+                      }, {
+                        default: _withCtx(() => _cache[23] || (_cache[23] = [
+                          _createTextVNode("记住密码")
+                        ])),
+                        _: 1 /* STABLE */,
+                        __: [23]
+                      }, 8 /* PROPS */, ["modelValue"]),
+                      _createElementVNode("span", {
+                        onClick: _cache[5] || (_cache[5] = $event => ($setup.forgetPass())),
+                        class: "forgot-password"
+                      }, "忘记密码")
+                    ])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, null, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_button, {
+                      type: "primary",
+                      onClick: _cache[6] || (_cache[6] = $event => ($setup.loginSubmit())),
+                      class: "login-button",
+                      loading: $setup.loading,
+                      disabled: $setup.loading
+                    }, {
+                      default: _withCtx(() => [
+                        _createTextVNode(_toDisplayString($setup.loading ? '登录中...' : '登录'), 1 /* TEXT */)
+                      ]),
+                      _: 1 /* STABLE */
+                    }, 8 /* PROPS */, ["loading", "disabled"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, null, {
+                  default: _withCtx(() => [
+                    _createElementVNode("div", _hoisted_6, [
+                      _createElementVNode("span", {
+                        onClick: _cache[7] || (_cache[7] = $event => ($setup.pageRegister())),
+                        class: "register-link"
+                      }, "新用户注册"),
+                      _cache[24] || (_cache[24] = _createElementVNode("span", { class: "divider" }, "|", -1 /* CACHED */)),
+                      _cache[25] || (_cache[25] = _createElementVNode("span", { class: "wx-login" }, "微信登录", -1 /* CACHED */))
+                    ])
+                  ]),
+                  _: 1 /* STABLE */
+                })
+              ]),
+              _: 1 /* STABLE */
+            }, 8 /* PROPS */, ["model"])
+          ]))
+        : _createCommentVNode("v-if", true),
+      _createCommentVNode(" 密码重置表单 "),
+      ($setup.pageType === 2)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_7, [
+            _cache[28] || (_cache[28] = _createElementVNode("h2", { class: "form-title" }, "密码重置", -1 /* CACHED */)),
+            _createVNode(_component_el_form, {
+              model: $setup.resetForm,
+              rules: $setup.resetRules,
+              ref: "resetFormRef",
+              class: "login-form"
+            }, {
+              default: _withCtx(() => [
+                _createVNode(_component_el_form_item, {
+                  label: "登录账号",
+                  prop: "username",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.resetForm.username,
+                      "onUpdate:modelValue": _cache[8] || (_cache[8] = $event => (($setup.resetForm.username) = $event)),
+                      placeholder: "填写教师号/学号",
+                      class: "modern-input",
+                      "prefix-icon": "el-icon-user"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, {
+                  label: "电子邮箱",
+                  prop: "email",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.resetForm.email,
+                      "onUpdate:modelValue": _cache[9] || (_cache[9] = $event => (($setup.resetForm.email) = $event)),
+                      placeholder: "请输入邮箱",
+                      class: "modern-input",
+                      "prefix-icon": "el-icon-message"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, {
+                  label: "验证码",
+                  prop: "valiCode",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createElementVNode("div", _hoisted_8, [
+                      _createVNode(_component_el_input, {
+                        modelValue: $setup.resetForm.valiCode,
+                        "onUpdate:modelValue": _cache[10] || (_cache[10] = $event => (($setup.resetForm.valiCode) = $event)),
+                        placeholder: "请输入验证码",
+                        class: "modern-input",
+                        "prefix-icon": "el-icon-view",
+                        style: {"flex":"1"}
+                      }, null, 8 /* PROPS */, ["modelValue"]),
+                      _createElementVNode("img", {
+                        onClick: _cache[11] || (_cache[11] = $event => ($setup.changeValiCode())),
+                        src: $setup.img,
+                        alt: "验证码",
+                        class: "code-image",
+                        style: {"height":"40px","cursor":"pointer","border-radius":"6px"}
+                      }, null, 8 /* PROPS */, _hoisted_9)
+                    ])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createElementVNode("div", _hoisted_10, [
+                  _createVNode(_component_el_button, {
+                    type: "primary",
+                    onClick: _cache[12] || (_cache[12] = $event => ($setup.initPassword())),
+                    class: "action-button primary",
+                    loading: $setup.loading
+                  }, {
+                    default: _withCtx(() => _cache[26] || (_cache[26] = [
+                      _createTextVNode(" 初始密码 ")
+                    ])),
+                    _: 1 /* STABLE */,
+                    __: [26]
+                  }, 8 /* PROPS */, ["loading"]),
+                  _createVNode(_component_el_button, {
+                    onClick: _cache[13] || (_cache[13] = $event => ($setup.backLogin())),
+                    class: "action-button secondary"
+                  }, {
+                    default: _withCtx(() => _cache[27] || (_cache[27] = [
+                      _createTextVNode(" 返回登录 ")
+                    ])),
+                    _: 1 /* STABLE */,
+                    __: [27]
+                  })
+                ])
+              ]),
+              _: 1 /* STABLE */
+            }, 8 /* PROPS */, ["model"])
+          ]))
+        : _createCommentVNode("v-if", true),
+      _createCommentVNode(" 用户注册表单 "),
+      ($setup.pageType === 3)
+        ? (_openBlock(), _createElementBlock("div", _hoisted_11, [
+            _cache[34] || (_cache[34] = _createElementVNode("h2", { class: "form-title" }, "用户注册", -1 /* CACHED */)),
+            _createVNode(_component_el_form, {
+              model: $setup.registerForm,
+              rules: $setup.registerRules,
+              ref: "registerFormRef",
+              class: "login-form"
+            }, {
+              default: _withCtx(() => [
+                _createVNode(_component_el_form_item, {
+                  label: "账号",
+                  prop: "username",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.registerForm.username,
+                      "onUpdate:modelValue": _cache[14] || (_cache[14] = $event => (($setup.registerForm.username) = $event)),
+                      placeholder: "填写账号",
+                      class: "modern-input",
+                      "prefix-icon": "el-icon-user"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, {
+                  label: "姓名",
+                  prop: "perName",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.registerForm.perName,
+                      "onUpdate:modelValue": _cache[15] || (_cache[15] = $event => (($setup.registerForm.perName) = $event)),
+                      placeholder: "请输入姓名",
+                      class: "modern-input",
+                      "prefix-icon": "el-icon-user"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, {
+                  label: "密码",
+                  prop: "password",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.registerForm.password,
+                      "onUpdate:modelValue": _cache[16] || (_cache[16] = $event => (($setup.registerForm.password) = $event)),
+                      type: "password",
+                      placeholder: "请设置密码",
+                      class: "modern-input",
+                      "prefix-icon": "el-icon-lock"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, {
+                  label: "邮箱",
+                  prop: "email",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_input, {
+                      modelValue: $setup.registerForm.email,
+                      "onUpdate:modelValue": _cache[17] || (_cache[17] = $event => (($setup.registerForm.email) = $event)),
+                      placeholder: "请输入邮箱",
+                      class: "modern-input",
+                      "prefix-icon": "el-icon-message"
+                    }, null, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, {
+                  label: "角色",
+                  prop: "role",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createVNode(_component_el_select, {
+                      modelValue: $setup.registerForm.role,
+                      "onUpdate:modelValue": _cache[18] || (_cache[18] = $event => (($setup.registerForm.role) = $event)),
+                      class: "modern-select",
+                      placeholder: "请选择角色"
+                    }, {
+                      default: _withCtx(() => [
+                        _createVNode(_component_el_option, { value: "ADMIN" }, {
+                          default: _withCtx(() => _cache[29] || (_cache[29] = [
+                            _createTextVNode("管理员")
+                          ])),
+                          _: 1 /* STABLE */,
+                          __: [29]
+                        }),
+                        _createVNode(_component_el_option, { value: "STUDENT" }, {
+                          default: _withCtx(() => _cache[30] || (_cache[30] = [
+                            _createTextVNode("学生")
+                          ])),
+                          _: 1 /* STABLE */,
+                          __: [30]
+                        }),
+                        _createVNode(_component_el_option, { value: "TEACHER" }, {
+                          default: _withCtx(() => _cache[31] || (_cache[31] = [
+                            _createTextVNode("教师")
+                          ])),
+                          _: 1 /* STABLE */,
+                          __: [31]
+                        })
+                      ]),
+                      _: 1 /* STABLE */
+                    }, 8 /* PROPS */, ["modelValue"])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createVNode(_component_el_form_item, {
+                  label: "验证码",
+                  prop: "valiCode",
+                  class: "form-label"
+                }, {
+                  default: _withCtx(() => [
+                    _createElementVNode("div", _hoisted_12, [
+                      _createVNode(_component_el_input, {
+                        modelValue: $setup.registerForm.valiCode,
+                        "onUpdate:modelValue": _cache[19] || (_cache[19] = $event => (($setup.registerForm.valiCode) = $event)),
+                        placeholder: "请输入验证码",
+                        class: "modern-input",
+                        "prefix-icon": "el-icon-view",
+                        style: {"flex":"1"}
+                      }, null, 8 /* PROPS */, ["modelValue"]),
+                      _createElementVNode("img", {
+                        onClick: _cache[20] || (_cache[20] = $event => ($setup.changeValiCode())),
+                        src: $setup.img,
+                        alt: "验证码",
+                        class: "code-image",
+                        style: {"height":"40px","cursor":"pointer","border-radius":"6px"}
+                      }, null, 8 /* PROPS */, _hoisted_13)
+                    ])
+                  ]),
+                  _: 1 /* STABLE */
+                }),
+                _createElementVNode("div", _hoisted_14, [
+                  _createVNode(_component_el_button, {
+                    type: "primary",
+                    onClick: _cache[21] || (_cache[21] = $event => ($setup.register())),
+                    class: "action-button primary",
+                    loading: $setup.loading
+                  }, {
+                    default: _withCtx(() => _cache[32] || (_cache[32] = [
+                      _createTextVNode(" 注册提交 ")
+                    ])),
+                    _: 1 /* STABLE */,
+                    __: [32]
+                  }, 8 /* PROPS */, ["loading"]),
+                  _createVNode(_component_el_button, {
+                    onClick: _cache[22] || (_cache[22] = $event => ($setup.backLogin())),
+                    class: "action-button secondary"
+                  }, {
+                    default: _withCtx(() => _cache[33] || (_cache[33] = [
+                      _createTextVNode(" 返回登录 ")
+                    ])),
+                    _: 1 /* STABLE */,
+                    __: [33]
+                  })
+                ])
+              ]),
+              _: 1 /* STABLE */
+            }, 8 /* PROPS */, ["model"])
+          ]))
+        : _createCommentVNode("v-if", true)
+    ]),
+    _createCommentVNode(" 页脚版权信息 "),
+    _cache[36] || (_cache[36] = _createElementVNode("div", { class: "login-footer" }, [
+      _createElementVNode("span", null, "copyright © 山东大学软件学院")
+    ], -1 /* CACHED */))
+  ]))
+}
+
+import "/src/Login.vue?vue&type=style&index=0&scoped=b25c4f04&lang.css"
+
+_sfc_main.__hmrId = "b25c4f04"
+typeof __VUE_HMR_RUNTIME__ !== 'undefined' && __VUE_HMR_RUNTIME__.createRecord(_sfc_main.__hmrId, _sfc_main)
+import.meta.hot.accept(mod => {
+  if (!mod) return
+  const { default: updated, _rerender_only } = mod
+  if (_rerender_only) {
+    __VUE_HMR_RUNTIME__.rerender(updated.__hmrId, updated.render)
+  } else {
+    __VUE_HMR_RUNTIME__.reload(updated.__hmrId, updated)
+  }
+})
+import _export_sfc from "/@id/__x00__plugin-vue:export-helper"
+export default /*#__PURE__*/_export_sfc(_sfc_main, [['render',_sfc_render],['__scopeId',"data-v-b25c4f04"],['__file',"D:/teach/web/web-vue/src/Login.vue"]])
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7O0FBa1BBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTs7Ozs7O0FBVGM7QUFVZDtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBIiwibmFtZXMiOltdLCJzb3VyY2VzIjpbIkxvZ2luLnZ1ZSJdLCJzb3VyY2VzQ29udGVudCI6WyI8dGVtcGxhdGU+XHJcbiAgPGRpdiBjbGFzcz1cImxvZ2luLWNvbnRhaW5lclwiPlxyXG4gICAgPGRpdiBjbGFzcz1cImxvZ2luLWZvcm0td3JhcHBlclwiPlxyXG4gICAgICA8IS0tIOagh+mimOWMuuWfnyAtLT5cclxuICAgICAgPGRpdiBjbGFzcz1cImxvZ2luLWhlYWRlclwiPlxyXG4gICAgICAgIDxkaXYgY2xhc3M9XCJsb2dvLWFyZWFcIj5cclxuICAgICAgICAgIDxpbWcgc3JjPVwiL3NkdS5wbmdcIiBhbHQ9XCLlsbHkuJzlpKflraZcIiBjbGFzcz1cImxvZ29cIiAvPlxyXG4gICAgICAgICAgPGgyIGNsYXNzPVwic3lzdGVtLXRpdGxlXCI+5pWZ5Yqh566h55CG57O757ufPC9oMj5cclxuICAgICAgICA8L2Rpdj5cclxuICAgICAgPC9kaXY+XHJcbiAgICAgIFxyXG4gICAgICA8IS0tIOeUqOaIt+eZu+W9leihqOWNleWGheWuuSAtLT5cclxuICAgICAgPGRpdiB2LWlmPVwicGFnZVR5cGUgPT09IDFcIiBjbGFzcz1cImZvcm0tY29udGVudFwiPlxyXG4gICAgICAgIDxlbC1mb3JtIDptb2RlbD1cImxvZ2luRm9ybVwiIDpydWxlcz1cImxvZ2luUnVsZXNcIiByZWY9XCJsb2dpbkZvcm1SZWZcIiBjbGFzcz1cImxvZ2luLWZvcm1cIj5cclxuICAgICAgICAgIDxlbC1mb3JtLWl0ZW0+XHJcbiAgICAgICAgICAgIDxlbC1pbnB1dCBcclxuICAgICAgICAgICAgICB2LW1vZGVsPVwibG9naW5Gb3JtLnVzZXJuYW1lXCIgXHJcbiAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9XCLor7fovpPlhaXotKblj7dcIlxyXG4gICAgICAgICAgICAgIHByZWZpeC1pY29uPVwiZWwtaWNvbi11c2VyXCJcclxuICAgICAgICAgICAgICA6cHJlZml4LWljb24tc3R5bGU9XCJ7Y29sb3I6ICcjMTY1REZGJ31cIlxyXG4gICAgICAgICAgICAgIGNsYXNzPVwibW9kZXJuLWlucHV0XCJcclxuICAgICAgICAgICAgLz5cclxuICAgICAgICAgIDwvZWwtZm9ybS1pdGVtPlxyXG4gICAgICAgICAgXHJcbiAgICAgICAgICA8ZWwtZm9ybS1pdGVtPlxyXG4gICAgICAgICAgICA8ZWwtaW5wdXQgXHJcbiAgICAgICAgICAgICAgdi1tb2RlbD1cImxvZ2luRm9ybS5wYXNzd29yZFwiIFxyXG4gICAgICAgICAgICAgIHR5cGU9XCJwYXNzd29yZFwiIFxyXG4gICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwi6K+36L6T5YWl5a+G56CBXCJcclxuICAgICAgICAgICAgICBwcmVmaXgtaWNvbj1cImVsLWljb24tbG9ja1wiXHJcbiAgICAgICAgICAgICAgOnByZWZpeC1pY29uLXN0eWxlPVwie2NvbG9yOiAnIzE2NURGRid9XCJcclxuICAgICAgICAgICAgICBjbGFzcz1cIm1vZGVybi1pbnB1dFwiXHJcbiAgICAgICAgICAgIC8+XHJcbiAgICAgICAgICA8L2VsLWZvcm0taXRlbT5cclxuICAgICAgICAgIFxyXG4gICAgICAgICAgPGVsLWZvcm0taXRlbT5cclxuICAgICAgICAgICAgPGVsLXJvdyA6c3Bhbj1cIjI0XCI+XHJcbiAgICAgICAgICAgICAgPGVsLWNvbCA6c3Bhbj1cIjE0XCI+XHJcbiAgICAgICAgICAgICAgICA8ZWwtaW5wdXQgXHJcbiAgICAgICAgICAgICAgICAgIHYtbW9kZWw9XCJsb2dpbkZvcm0udmFsaUNvZGVcIiBcclxuICAgICAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9XCLor7fovpPlhaXpqozor4HnoIFcIlxyXG4gICAgICAgICAgICAgICAgICBwcmVmaXgtaWNvbj1cImVsLWljb24tY2hlY2tcIlxyXG4gICAgICAgICAgICAgICAgICA6cHJlZml4LWljb24tc3R5bGU9XCJ7Y29sb3I6ICcjMTY1REZGJ31cIlxyXG4gICAgICAgICAgICAgICAgICBjbGFzcz1cIm1vZGVybi1pbnB1dFwiXHJcbiAgICAgICAgICAgICAgICAvPlxyXG4gICAgICAgICAgICAgIDwvZWwtY29sPlxyXG4gICAgICAgICAgICAgIDxlbC1jb2wgOnNwYW49XCIxMFwiIHN0eWxlPVwicGFkZGluZy1sZWZ0OiAxMHB4O1wiPlxyXG4gICAgICAgICAgICAgICAgPGltZyBcclxuICAgICAgICAgICAgICAgICAgQGNsaWNrPVwiY2hhbmdlVmFsaUNvZGUoKVwiIFxyXG4gICAgICAgICAgICAgICAgICBjbGFzcz1cImNvZGUtaW1hZ2VcIiBcclxuICAgICAgICAgICAgICAgICAgOnNyYz1cImltZ1wiIFxyXG4gICAgICAgICAgICAgICAgICBzdHlsZT1cImN1cnNvcjogcG9pbnRlcjsgaGVpZ2h0OiA0MHB4OyB3aWR0aDogMTAwJTsgb2JqZWN0LWZpdDogY292ZXI7IGJvcmRlci1yYWRpdXM6IDRweDtcIlxyXG4gICAgICAgICAgICAgICAgLz5cclxuICAgICAgICAgICAgICA8L2VsLWNvbD5cclxuICAgICAgICAgICAgPC9lbC1yb3c+XHJcbiAgICAgICAgICA8L2VsLWZvcm0taXRlbT5cclxuICAgICAgICAgIFxyXG4gICAgICAgICAgPGVsLWZvcm0taXRlbT5cclxuICAgICAgICAgICAgPGRpdiBjbGFzcz1cImxvZ2luLW9wdGlvbnNcIj5cclxuICAgICAgICAgICAgICA8ZWwtY2hlY2tib3ggdi1tb2RlbD1cInJlbWVtYmVyXCIgY2xhc3M9XCJyZW1lbWJlci1jaGVja2JveFwiPuiusOS9j+WvhueggTwvZWwtY2hlY2tib3g+XHJcbiAgICAgICAgICAgICAgPHNwYW4gQGNsaWNrPVwiZm9yZ2V0UGFzcygpXCIgY2xhc3M9XCJmb3Jnb3QtcGFzc3dvcmRcIj7lv5jorrDlr4bnoIE8L3NwYW4+XHJcbiAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgPC9lbC1mb3JtLWl0ZW0+XHJcbiAgICAgICAgICBcclxuICAgICAgICAgIDxlbC1mb3JtLWl0ZW0+XHJcbiAgICAgICAgICAgIDxlbC1idXR0b24gXHJcbiAgICAgICAgICAgICAgdHlwZT1cInByaW1hcnlcIiBcclxuICAgICAgICAgICAgICBAY2xpY2s9XCJsb2dpblN1Ym1pdCgpXCIgXHJcbiAgICAgICAgICAgICAgY2xhc3M9XCJsb2dpbi1idXR0b25cIlxyXG4gICAgICAgICAgICAgIDpsb2FkaW5nPVwibG9hZGluZ1wiXHJcbiAgICAgICAgICAgICAgOmRpc2FibGVkPVwibG9hZGluZ1wiXHJcbiAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICB7eyBsb2FkaW5nID8gJ+eZu+W9leS4rS4uLicgOiAn55m75b2VJyB9fVxyXG4gICAgICAgICAgICA8L2VsLWJ1dHRvbj5cclxuICAgICAgICAgIDwvZWwtZm9ybS1pdGVtPlxyXG4gICAgICAgICAgXHJcbiAgICAgICAgICA8ZWwtZm9ybS1pdGVtPlxyXG4gICAgICAgICAgICA8ZGl2IGNsYXNzPVwicmVnaXN0ZXItd2VjaGF0LW9wdGlvbnNcIj5cclxuICAgICAgICAgICAgICA8c3BhbiBAY2xpY2s9XCJwYWdlUmVnaXN0ZXIoKVwiIGNsYXNzPVwicmVnaXN0ZXItbGlua1wiPuaWsOeUqOaIt+azqOWGjDwvc3Bhbj5cclxuICAgICAgICAgICAgICA8c3BhbiBjbGFzcz1cImRpdmlkZXJcIj58PC9zcGFuPlxyXG4gICAgICAgICAgICAgIDxzcGFuIGNsYXNzPVwid3gtbG9naW5cIj7lvq7kv6HnmbvlvZU8L3NwYW4+XHJcbiAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgPC9lbC1mb3JtLWl0ZW0+XHJcbiAgICAgICAgPC9lbC1mb3JtPlxyXG4gICAgICA8L2Rpdj5cclxuICAgICAgXHJcbiAgICAgIDwhLS0g5a+G56CB6YeN572u6KGo5Y2VIC0tPlxyXG4gICAgICA8ZGl2IHYtaWY9XCJwYWdlVHlwZSA9PT0gMlwiPlxyXG4gICAgICAgIDxoMiBjbGFzcz1cImZvcm0tdGl0bGVcIj7lr4bnoIHph43nva48L2gyPlxyXG4gICAgICAgIDxlbC1mb3JtIDptb2RlbD1cInJlc2V0Rm9ybVwiIDpydWxlcz1cInJlc2V0UnVsZXNcIiByZWY9XCJyZXNldEZvcm1SZWZcIiBjbGFzcz1cImxvZ2luLWZvcm1cIj5cclxuICAgICAgICAgIDxlbC1mb3JtLWl0ZW0gbGFiZWw9XCLnmbvlvZXotKblj7dcIiBwcm9wPVwidXNlcm5hbWVcIiBjbGFzcz1cImZvcm0tbGFiZWxcIj5cclxuICAgICAgICAgICAgPGVsLWlucHV0IFxyXG4gICAgICAgICAgICAgIHYtbW9kZWw9XCJyZXNldEZvcm0udXNlcm5hbWVcIiBcclxuICAgICAgICAgICAgICBwbGFjZWhvbGRlcj1cIuWhq+WGmeaVmeW4iOWPty/lrablj7dcIiBcclxuICAgICAgICAgICAgICBjbGFzcz1cIm1vZGVybi1pbnB1dFwiXHJcbiAgICAgICAgICAgICAgcHJlZml4LWljb249XCJlbC1pY29uLXVzZXJcIlxyXG4gICAgICAgICAgICAvPlxyXG4gICAgICAgICAgPC9lbC1mb3JtLWl0ZW0+XHJcbiAgICAgICAgICBcclxuICAgICAgICAgIDxlbC1mb3JtLWl0ZW0gbGFiZWw9XCLnlLXlrZDpgq7nrrFcIiBwcm9wPVwiZW1haWxcIiBjbGFzcz1cImZvcm0tbGFiZWxcIj5cclxuICAgICAgICAgICAgPGVsLWlucHV0IFxyXG4gICAgICAgICAgICAgIHYtbW9kZWw9XCJyZXNldEZvcm0uZW1haWxcIiBcclxuICAgICAgICAgICAgICBwbGFjZWhvbGRlcj1cIuivt+i+k+WFpemCrueusVwiIFxyXG4gICAgICAgICAgICAgIGNsYXNzPVwibW9kZXJuLWlucHV0XCJcclxuICAgICAgICAgICAgICBwcmVmaXgtaWNvbj1cImVsLWljb24tbWVzc2FnZVwiXHJcbiAgICAgICAgICAgIC8+XHJcbiAgICAgICAgICA8L2VsLWZvcm0taXRlbT5cclxuICAgICAgICAgIFxyXG4gICAgICAgICAgPGVsLWZvcm0taXRlbSBsYWJlbD1cIumqjOivgeeggVwiIHByb3A9XCJ2YWxpQ29kZVwiIGNsYXNzPVwiZm9ybS1sYWJlbFwiPlxyXG4gICAgICAgICAgICA8ZGl2IHN0eWxlPVwiZGlzcGxheTogZmxleDsgZ2FwOiAxMHB4O1wiPlxyXG4gICAgICAgICAgICAgIDxlbC1pbnB1dCBcclxuICAgICAgICAgICAgICAgIHYtbW9kZWw9XCJyZXNldEZvcm0udmFsaUNvZGVcIiBcclxuICAgICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwi6K+36L6T5YWl6aqM6K+B56CBXCIgXHJcbiAgICAgICAgICAgICAgICBjbGFzcz1cIm1vZGVybi1pbnB1dFwiXHJcbiAgICAgICAgICAgICAgICBwcmVmaXgtaWNvbj1cImVsLWljb24tdmlld1wiXHJcbiAgICAgICAgICAgICAgICBzdHlsZT1cImZsZXg6IDE7XCJcclxuICAgICAgICAgICAgICAvPlxyXG4gICAgICAgICAgICAgIDxpbWcgXHJcbiAgICAgICAgICAgICAgICBAY2xpY2s9XCJjaGFuZ2VWYWxpQ29kZSgpXCIgXHJcbiAgICAgICAgICAgICAgICA6c3JjPVwiaW1nXCIgXHJcbiAgICAgICAgICAgICAgICBhbHQ9XCLpqozor4HnoIFcIiBcclxuICAgICAgICAgICAgICAgIGNsYXNzPVwiY29kZS1pbWFnZVwiXHJcbiAgICAgICAgICAgICAgICBzdHlsZT1cImhlaWdodDogNDBweDsgY3Vyc29yOiBwb2ludGVyOyBib3JkZXItcmFkaXVzOiA2cHg7XCJcclxuICAgICAgICAgICAgICAvPlxyXG4gICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgIDwvZWwtZm9ybS1pdGVtPlxyXG4gICAgICAgICAgXHJcbiAgICAgICAgICA8ZGl2IGNsYXNzPVwiZm9ybS1hY3Rpb25zXCI+XHJcbiAgICAgICAgICAgIDxlbC1idXR0b24gXHJcbiAgICAgICAgICAgICAgdHlwZT1cInByaW1hcnlcIiBcclxuICAgICAgICAgICAgICBAY2xpY2s9XCJpbml0UGFzc3dvcmQoKVwiIFxyXG4gICAgICAgICAgICAgIGNsYXNzPVwiYWN0aW9uLWJ1dHRvbiBwcmltYXJ5XCJcclxuICAgICAgICAgICAgICA6bG9hZGluZz1cImxvYWRpbmdcIlxyXG4gICAgICAgICAgICA+XHJcbiAgICAgICAgICAgICAg5Yid5aeL5a+G56CBXHJcbiAgICAgICAgICAgIDwvZWwtYnV0dG9uPlxyXG4gICAgICAgICAgICA8ZWwtYnV0dG9uIFxyXG4gICAgICAgICAgICAgIEBjbGljaz1cImJhY2tMb2dpbigpXCIgXHJcbiAgICAgICAgICAgICAgY2xhc3M9XCJhY3Rpb24tYnV0dG9uIHNlY29uZGFyeVwiXHJcbiAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICDov5Tlm57nmbvlvZVcclxuICAgICAgICAgICAgPC9lbC1idXR0b24+XHJcbiAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8L2VsLWZvcm0+XHJcbiAgICAgIDwvZGl2PlxyXG4gICAgICBcclxuICAgICAgPCEtLSDnlKjmiLfms6jlhozooajljZUgLS0+XHJcbiAgICAgIDxkaXYgdi1pZj1cInBhZ2VUeXBlID09PSAzXCI+XHJcbiAgICAgICAgPGgyIGNsYXNzPVwiZm9ybS10aXRsZVwiPueUqOaIt+azqOWGjDwvaDI+XHJcbiAgICAgICAgPGVsLWZvcm0gOm1vZGVsPVwicmVnaXN0ZXJGb3JtXCIgOnJ1bGVzPVwicmVnaXN0ZXJSdWxlc1wiIHJlZj1cInJlZ2lzdGVyRm9ybVJlZlwiIGNsYXNzPVwibG9naW4tZm9ybVwiPlxyXG4gICAgICAgICAgPGVsLWZvcm0taXRlbSBsYWJlbD1cIui0puWPt1wiIHByb3A9XCJ1c2VybmFtZVwiIGNsYXNzPVwiZm9ybS1sYWJlbFwiPlxyXG4gICAgICAgICAgICA8ZWwtaW5wdXQgXHJcbiAgICAgICAgICAgICAgdi1tb2RlbD1cInJlZ2lzdGVyRm9ybS51c2VybmFtZVwiIFxyXG4gICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwi5aGr5YaZ6LSm5Y+3XCIgXHJcbiAgICAgICAgICAgICAgY2xhc3M9XCJtb2Rlcm4taW5wdXRcIlxyXG4gICAgICAgICAgICAgIHByZWZpeC1pY29uPVwiZWwtaWNvbi11c2VyXCJcclxuICAgICAgICAgICAgLz5cclxuICAgICAgICAgIDwvZWwtZm9ybS1pdGVtPlxyXG4gICAgICAgICAgXHJcbiAgICAgICAgICA8ZWwtZm9ybS1pdGVtIGxhYmVsPVwi5aeT5ZCNXCIgcHJvcD1cInBlck5hbWVcIiBjbGFzcz1cImZvcm0tbGFiZWxcIj5cclxuICAgICAgICAgICAgPGVsLWlucHV0IFxyXG4gICAgICAgICAgICAgIHYtbW9kZWw9XCJyZWdpc3RlckZvcm0ucGVyTmFtZVwiIFxyXG4gICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwi6K+36L6T5YWl5aeT5ZCNXCIgXHJcbiAgICAgICAgICAgICAgY2xhc3M9XCJtb2Rlcm4taW5wdXRcIlxyXG4gICAgICAgICAgICAgIHByZWZpeC1pY29uPVwiZWwtaWNvbi11c2VyXCJcclxuICAgICAgICAgICAgLz5cclxuICAgICAgICAgIDwvZWwtZm9ybS1pdGVtPlxyXG4gICAgICAgICAgXHJcbiAgICAgICAgICA8ZWwtZm9ybS1pdGVtIGxhYmVsPVwi5a+G56CBXCIgcHJvcD1cInBhc3N3b3JkXCIgY2xhc3M9XCJmb3JtLWxhYmVsXCI+XHJcbiAgICAgICAgICAgIDxlbC1pbnB1dCBcclxuICAgICAgICAgICAgICB2LW1vZGVsPVwicmVnaXN0ZXJGb3JtLnBhc3N3b3JkXCIgXHJcbiAgICAgICAgICAgICAgdHlwZT1cInBhc3N3b3JkXCIgXHJcbiAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9XCLor7forr7nva7lr4bnoIFcIiBcclxuICAgICAgICAgICAgICBjbGFzcz1cIm1vZGVybi1pbnB1dFwiXHJcbiAgICAgICAgICAgICAgcHJlZml4LWljb249XCJlbC1pY29uLWxvY2tcIlxyXG4gICAgICAgICAgICAvPlxyXG4gICAgICAgICAgPC9lbC1mb3JtLWl0ZW0+XHJcbiAgICAgICAgICBcclxuICAgICAgICAgIDxlbC1mb3JtLWl0ZW0gbGFiZWw9XCLpgq7nrrFcIiBwcm9wPVwiZW1haWxcIiBjbGFzcz1cImZvcm0tbGFiZWxcIj5cclxuICAgICAgICAgICAgPGVsLWlucHV0IFxyXG4gICAgICAgICAgICAgIHYtbW9kZWw9XCJyZWdpc3RlckZvcm0uZW1haWxcIiBcclxuICAgICAgICAgICAgICBwbGFjZWhvbGRlcj1cIuivt+i+k+WFpemCrueusVwiIFxyXG4gICAgICAgICAgICAgIGNsYXNzPVwibW9kZXJuLWlucHV0XCJcclxuICAgICAgICAgICAgICBwcmVmaXgtaWNvbj1cImVsLWljb24tbWVzc2FnZVwiXHJcbiAgICAgICAgICAgIC8+XHJcbiAgICAgICAgICA8L2VsLWZvcm0taXRlbT5cclxuICAgICAgICAgIFxyXG4gICAgICAgICAgPGVsLWZvcm0taXRlbSBsYWJlbD1cIuinkuiJslwiIHByb3A9XCJyb2xlXCIgY2xhc3M9XCJmb3JtLWxhYmVsXCI+XHJcbiAgICAgICAgICAgIDxlbC1zZWxlY3Qgdi1tb2RlbD1cInJlZ2lzdGVyRm9ybS5yb2xlXCIgY2xhc3M9XCJtb2Rlcm4tc2VsZWN0XCIgcGxhY2Vob2xkZXI9XCLor7fpgInmi6nop5LoibJcIj5cclxuICAgICAgICAgICAgICA8ZWwtb3B0aW9uIHZhbHVlPVwiQURNSU5cIj7nrqHnkIblkZg8L2VsLW9wdGlvbj5cclxuICAgICAgICAgICAgICA8ZWwtb3B0aW9uIHZhbHVlPVwiU1RVREVOVFwiPuWtpueUnzwvZWwtb3B0aW9uPlxyXG4gICAgICAgICAgICAgIDxlbC1vcHRpb24gdmFsdWU9XCJURUFDSEVSXCI+5pWZ5biIPC9lbC1vcHRpb24+XHJcbiAgICAgICAgICAgIDwvZWwtc2VsZWN0PlxyXG4gICAgICAgICAgPC9lbC1mb3JtLWl0ZW0+XHJcbiAgICAgICAgICBcclxuICAgICAgICAgIDxlbC1mb3JtLWl0ZW0gbGFiZWw9XCLpqozor4HnoIFcIiBwcm9wPVwidmFsaUNvZGVcIiBjbGFzcz1cImZvcm0tbGFiZWxcIj5cclxuICAgICAgICAgICAgPGRpdiBzdHlsZT1cImRpc3BsYXk6IGZsZXg7IGdhcDogMTBweDtcIj5cclxuICAgICAgICAgICAgICA8ZWwtaW5wdXQgXHJcbiAgICAgICAgICAgICAgICB2LW1vZGVsPVwicmVnaXN0ZXJGb3JtLnZhbGlDb2RlXCIgXHJcbiAgICAgICAgICAgICAgICBwbGFjZWhvbGRlcj1cIuivt+i+k+WFpemqjOivgeeggVwiIFxyXG4gICAgICAgICAgICAgICAgY2xhc3M9XCJtb2Rlcm4taW5wdXRcIlxyXG4gICAgICAgICAgICAgICAgcHJlZml4LWljb249XCJlbC1pY29uLXZpZXdcIlxyXG4gICAgICAgICAgICAgICAgc3R5bGU9XCJmbGV4OiAxO1wiXHJcbiAgICAgICAgICAgICAgLz5cclxuICAgICAgICAgICAgICA8aW1nIFxyXG4gICAgICAgICAgICAgICAgQGNsaWNrPVwiY2hhbmdlVmFsaUNvZGUoKVwiIFxyXG4gICAgICAgICAgICAgICAgOnNyYz1cImltZ1wiIFxyXG4gICAgICAgICAgICAgICAgYWx0PVwi6aqM6K+B56CBXCIgXHJcbiAgICAgICAgICAgICAgICBjbGFzcz1cImNvZGUtaW1hZ2VcIlxyXG4gICAgICAgICAgICAgICAgc3R5bGU9XCJoZWlnaHQ6IDQwcHg7IGN1cnNvcjogcG9pbnRlcjsgYm9yZGVyLXJhZGl1czogNnB4O1wiXHJcbiAgICAgICAgICAgICAgLz5cclxuICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICA8L2VsLWZvcm0taXRlbT5cclxuICAgICAgICAgIFxyXG4gICAgICAgICAgPGRpdiBjbGFzcz1cImZvcm0tYWN0aW9uc1wiPlxyXG4gICAgICAgICAgICA8ZWwtYnV0dG9uIFxyXG4gICAgICAgICAgICAgIHR5cGU9XCJwcmltYXJ5XCIgXHJcbiAgICAgICAgICAgICAgQGNsaWNrPVwicmVnaXN0ZXIoKVwiIFxyXG4gICAgICAgICAgICAgIGNsYXNzPVwiYWN0aW9uLWJ1dHRvbiBwcmltYXJ5XCJcclxuICAgICAgICAgICAgICA6bG9hZGluZz1cImxvYWRpbmdcIlxyXG4gICAgICAgICAgICA+XHJcbiAgICAgICAgICAgICAg5rOo5YaM5o+Q5LqkXHJcbiAgICAgICAgICAgIDwvZWwtYnV0dG9uPlxyXG4gICAgICAgICAgICA8ZWwtYnV0dG9uIFxyXG4gICAgICAgICAgICAgIEBjbGljaz1cImJhY2tMb2dpbigpXCIgXHJcbiAgICAgICAgICAgICAgY2xhc3M9XCJhY3Rpb24tYnV0dG9uIHNlY29uZGFyeVwiXHJcbiAgICAgICAgICAgID5cclxuICAgICAgICAgICAgICDov5Tlm57nmbvlvZVcclxuICAgICAgICAgICAgPC9lbC1idXR0b24+XHJcbiAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICA8L2VsLWZvcm0+XHJcbiAgICAgIDwvZGl2PlxyXG4gICAgPC9kaXY+XHJcbiAgICBcclxuICAgIDwhLS0g6aG16ISa54mI5p2D5L+h5oGvIC0tPlxyXG4gICAgPGRpdiBjbGFzcz1cImxvZ2luLWZvb3RlclwiPlxyXG4gICAgICA8c3Bhbj5jb3B5cmlnaHQgJmNvcHk7IOWxseS4nOWkp+Wtpui9r+S7tuWtpumZojwvc3Bhbj5cclxuICAgIDwvZGl2PlxyXG4gIDwvZGl2PlxyXG48L3RlbXBsYXRlPlxyXG5cclxuPHNjcmlwdCBzZXR1cD5cclxuaW1wb3J0IHsgcmVmLCByZWFjdGl2ZSwgb25Nb3VudGVkIH0gZnJvbSAndnVlJ1xyXG5pbXBvcnQgeyBFbE1lc3NhZ2UgfSBmcm9tICdlbGVtZW50LXBsdXMnXHJcblxyXG4vLyDlr7zlhaXlj6/og73pnIDopoHnmoTmnI3liqFcclxuLy8gaW1wb3J0IHsgZ2V0VmFsaWRhdGVDb2RlLCBsb2dpbiwgcmVzZXRQYXNzd29yZCwgcmVnaXN0ZXJVc2VyIH0gZnJvbSAnLi4vc2VydmljZXMvYXV0aFNlcnZpY2UnXHJcbi8vIGltcG9ydCB7IHVzZUFwcFN0b3JlIH0gZnJvbSAnLi4vc3RvcmVzL2FwcCdcclxuLy8gaW1wb3J0IEJhc2U2NCBmcm9tICcuLi90b29scy9CYXNlNjQnXHJcblxyXG4vLyDpobXpnaLnsbvlnovvvIgx77ya55m75b2V77yMMu+8mumHjee9ruWvhuegge+8jDPvvJrms6jlhozvvIlcclxuY29uc3QgcGFnZVR5cGUgPSByZWYoMSlcclxuXHJcbi8vIOihqOWNleaVsOaNrlxyXG5jb25zdCBsb2dpbkZvcm0gPSByZWFjdGl2ZSh7XHJcbiAgdXNlcm5hbWU6ICcnLFxyXG4gIHBhc3N3b3JkOiAnJyxcclxuICB2YWxpQ29kZTogJydcclxufSlcclxuXHJcbmNvbnN0IHJlc2V0Rm9ybSA9IHJlYWN0aXZlKHtcclxuICB1c2VybmFtZTogJycsXHJcbiAgZW1haWw6ICcnLFxyXG4gIHZhbGlDb2RlOiAnJ1xyXG59KVxyXG5cclxuY29uc3QgcmVnaXN0ZXJGb3JtID0gcmVhY3RpdmUoe1xyXG4gIHVzZXJuYW1lOiAnJyxcclxuICBwZXJOYW1lOiAnJyxcclxuICBwYXNzd29yZDogJycsXHJcbiAgZW1haWw6ICcnLFxyXG4gIHJvbGU6ICdTVFVERU5UJyxcclxuICB2YWxpQ29kZTogJydcclxufSlcclxuXHJcbi8vIOihqOWNleW8leeUqFxyXG5jb25zdCBsb2dpbkZvcm1SZWYgPSByZWYobnVsbClcclxuY29uc3QgcmVzZXRGb3JtUmVmID0gcmVmKG51bGwpXHJcbmNvbnN0IHJlZ2lzdGVyRm9ybVJlZiA9IHJlZihudWxsKVxyXG5cclxuLy8g5YW25LuW54q25oCBXHJcbmNvbnN0IGxvYWRpbmcgPSByZWYoZmFsc2UpXHJcbmNvbnN0IHJlbWVtYmVyID0gcmVmKHRydWUpXHJcbmNvbnN0IGlkID0gcmVmKDApXHJcbmNvbnN0IGltZyA9IHJlZignJylcclxuXHJcbi8vIOihqOWNlemqjOivgeinhOWImVxyXG5jb25zdCBsb2dpblJ1bGVzID0ge1xyXG4gIHVzZXJuYW1lOiBbXHJcbiAgICB7IHJlcXVpcmVkOiB0cnVlLCBtZXNzYWdlOiAn6K+36L6T5YWl6LSm5Y+3JywgdHJpZ2dlcjogJ2JsdXInIH1cclxuICBdLFxyXG4gIHBhc3N3b3JkOiBbXHJcbiAgICB7IHJlcXVpcmVkOiB0cnVlLCBtZXNzYWdlOiAn6K+36L6T5YWl5a+G56CBJywgdHJpZ2dlcjogJ2JsdXInIH1cclxuICBdLFxyXG4gIHZhbGlDb2RlOiBbXHJcbiAgICB7IHJlcXVpcmVkOiB0cnVlLCBtZXNzYWdlOiAn6K+36L6T5YWl6aqM6K+B56CBJywgdHJpZ2dlcjogJ2JsdXInIH1cclxuICBdXHJcbn1cclxuXHJcbmNvbnN0IHJlc2V0UnVsZXMgPSB7XHJcbiAgdXNlcm5hbWU6IFtcclxuICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7fovpPlhaXnmbvlvZXotKblj7cnLCB0cmlnZ2VyOiAnYmx1cicgfVxyXG4gIF0sXHJcbiAgZW1haWw6IFtcclxuICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7fovpPlhaXpgq7nrrEnLCB0cmlnZ2VyOiAnYmx1cicgfSxcclxuICAgIHsgdHlwZTogJ2VtYWlsJywgbWVzc2FnZTogJ+ivt+i+k+WFpeacieaViOeahOmCrueuseWcsOWdgCcsIHRyaWdnZXI6ICdibHVyJyB9XHJcbiAgXSxcclxuICB2YWxpQ29kZTogW1xyXG4gICAgeyByZXF1aXJlZDogdHJ1ZSwgbWVzc2FnZTogJ+ivt+i+k+WFpemqjOivgeeggScsIHRyaWdnZXI6ICdibHVyJyB9XHJcbiAgXVxyXG59XHJcblxyXG5jb25zdCByZWdpc3RlclJ1bGVzID0ge1xyXG4gIHVzZXJuYW1lOiBbXHJcbiAgICB7IHJlcXVpcmVkOiB0cnVlLCBtZXNzYWdlOiAn6K+36L6T5YWl6LSm5Y+3JywgdHJpZ2dlcjogJ2JsdXInIH1cclxuICBdLFxyXG4gIHBlck5hbWU6IFtcclxuICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7fovpPlhaXlp5PlkI0nLCB0cmlnZ2VyOiAnYmx1cicgfVxyXG4gIF0sXHJcbiAgcGFzc3dvcmQ6IFtcclxuICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7fovpPlhaXlr4bnoIEnLCB0cmlnZ2VyOiAnYmx1cicgfSxcclxuICAgIHsgbWluOiA2LCBtZXNzYWdlOiAn5a+G56CB6ZW/5bqm5LiN6IO95bCR5LqONuS9jScsIHRyaWdnZXI6ICdibHVyJyB9XHJcbiAgXSxcclxuICBlbWFpbDogW1xyXG4gICAgeyByZXF1aXJlZDogdHJ1ZSwgbWVzc2FnZTogJ+ivt+i+k+WFpemCrueusScsIHRyaWdnZXI6ICdibHVyJyB9LFxyXG4gICAgeyB0eXBlOiAnZW1haWwnLCBtZXNzYWdlOiAn6K+36L6T5YWl5pyJ5pWI55qE6YKu566x5Zyw5Z2AJywgdHJpZ2dlcjogJ2JsdXInIH1cclxuICBdLFxyXG4gIHJvbGU6IFtcclxuICAgIHsgcmVxdWlyZWQ6IHRydWUsIG1lc3NhZ2U6ICfor7fpgInmi6nop5LoibInLCB0cmlnZ2VyOiAnY2hhbmdlJyB9XHJcbiAgXSxcclxuICB2YWxpQ29kZTogW1xyXG4gICAgeyByZXF1aXJlZDogdHJ1ZSwgbWVzc2FnZTogJ+ivt+i+k+WFpemqjOivgeeggScsIHRyaWdnZXI6ICdibHVyJyB9XHJcbiAgXVxyXG59XHJcblxyXG4vLyDliIfmjaLliLDlv5jorrDlr4bnoIHpobXpnaJcclxuY29uc3QgZm9yZ2V0UGFzcyA9ICgpID0+IHtcclxuICBwYWdlVHlwZS52YWx1ZSA9IDJcclxufVxyXG5cclxuLy8g5YiH5o2i5Yiw5rOo5YaM6aG16Z2iXHJcbmNvbnN0IHBhZ2VSZWdpc3RlciA9ICgpID0+IHtcclxuICBwYWdlVHlwZS52YWx1ZSA9IDNcclxufVxyXG5cclxuLy8g6L+U5Zue55m75b2V6aG16Z2iXHJcbmNvbnN0IGJhY2tMb2dpbiA9ICgpID0+IHtcclxuICBwYWdlVHlwZS52YWx1ZSA9IDFcclxufVxyXG5cclxuLy8g5Yi35paw6aqM6K+B56CBXHJcbmNvbnN0IGNoYW5nZVZhbGlDb2RlID0gYXN5bmMgKCkgPT4ge1xyXG4gIHRyeSB7XHJcbiAgICAvLyDlrp7pmYXpobnnm67kuK3mm7/mjaLkuLrnnJ/lrp7nmoRBUEnosIPnlKhcclxuICAgIC8vIGNvbnN0IHJlcyA9IGF3YWl0IGdldFZhbGlkYXRlQ29kZSgpXHJcbiAgICAvLyBpZC52YWx1ZSA9IHJlcy52YWxpZGF0ZUNvZGVJZFxyXG4gICAgLy8gaW1nLnZhbHVlID0gcmVzLmltZ1xyXG4gICAgXHJcbiAgICAvLyDmqKHmi5/pqozor4HnoIHmlbDmja5cclxuICAgIGlkLnZhbHVlID0gTWF0aC5yYW5kb20oKS50b1N0cmluZygzNikuc3Vic3RyKDIsIDkpXHJcbiAgICBpbWcudmFsdWUgPSBgL2FwaS92YWxpZGF0ZUNvZGU/JHtEYXRlLm5vdygpfWAgLy8g5qih5ouf6aqM6K+B56CB5Zu+54mHVVJMXHJcbiAgICBcclxuICAgIC8vIOagueaNruW9k+WJjemhtemdouexu+Wei+a4heepuuWvueW6lOeahOmqjOivgeeggVxyXG4gICAgaWYgKHBhZ2VUeXBlLnZhbHVlID09PSAxKSB7XHJcbiAgICAgIGxvZ2luRm9ybS52YWxpQ29kZSA9ICcnXHJcbiAgICB9IGVsc2UgaWYgKHBhZ2VUeXBlLnZhbHVlID09PSAyKSB7XHJcbiAgICAgIHJlc2V0Rm9ybS52YWxpQ29kZSA9ICcnXHJcbiAgICB9IGVsc2UgaWYgKHBhZ2VUeXBlLnZhbHVlID09PSAzKSB7XHJcbiAgICAgIHJlZ2lzdGVyRm9ybS52YWxpQ29kZSA9ICcnXHJcbiAgICB9XHJcbiAgfSBjYXRjaCAoZXJyb3IpIHtcclxuICAgIEVsTWVzc2FnZS5lcnJvcign6I635Y+W6aqM6K+B56CB5aSx6LSlJylcclxuICAgIGNvbnNvbGUuZXJyb3IoJ+iOt+WPlumqjOivgeeggeWksei0pTonLCBlcnJvcilcclxuICB9XHJcbn1cclxuXHJcbi8vIOeZu+W9leaPkOS6pFxyXG5jb25zdCBsb2dpblN1Ym1pdCA9IGFzeW5jICgpID0+IHtcclxuICBpZiAoIWxvZ2luRm9ybVJlZi52YWx1ZSkgcmV0dXJuXHJcbiAgXHJcbiAgdHJ5IHtcclxuICAgIGF3YWl0IGxvZ2luRm9ybVJlZi52YWx1ZS52YWxpZGF0ZSgpXHJcbiAgICBsb2FkaW5nLnZhbHVlID0gdHJ1ZVxyXG4gICAgXHJcbiAgICAvLyDlrp7pmYXpobnnm67kuK3mm7/mjaLkuLrnnJ/lrp7nmoRBUEnosIPnlKhcclxuICAgIC8vIGNvbnN0IHJlcyA9IGF3YWl0IGxvZ2luKHtcclxuICAgIC8vICAgLi4ubG9naW5Gb3JtLFxyXG4gICAgLy8gICB2YWxpZGF0ZUNvZGVJZDogaWQudmFsdWVcclxuICAgIC8vIH0pXHJcbiAgICBcclxuICAgIC8vIOaooeaLn+eZu+W9leaIkOWKn1xyXG4gICAgc2V0VGltZW91dCgoKSA9PiB7XHJcbiAgICAgIEVsTWVzc2FnZS5zdWNjZXNzKCfnmbvlvZXmiJDlip8nKVxyXG4gICAgICBsb2FkaW5nLnZhbHVlID0gZmFsc2VcclxuICAgICAgXHJcbiAgICAgIC8vIOiusOS9j+WvhueggeWKn+iDvVxyXG4gICAgICAvLyBjb25zdCBzdG9yZSA9IHVzZUFwcFN0b3JlKClcclxuICAgICAgLy8gaWYgKHJlbWVtYmVyLnZhbHVlKSB7XHJcbiAgICAgIC8vICAgc3RvcmUuc2V0UmVtZW1iZXIodHJ1ZSlcclxuICAgICAgLy8gICBzdG9yZS5zZXRVc2VybmFtZVNhdmUoQmFzZTY0LmVuY29kZShsb2dpbkZvcm0udXNlcm5hbWUpKVxyXG4gICAgICAvLyAgIHN0b3JlLnNldFBhc3N3b3JkU2F2ZShCYXNlNjQuZW5jb2RlKGxvZ2luRm9ybS5wYXNzd29yZCkpXHJcbiAgICAgIC8vIH0gZWxzZSB7XHJcbiAgICAgIC8vICAgc3RvcmUuc2V0UmVtZW1iZXIoZmFsc2UpXHJcbiAgICAgIC8vICAgc3RvcmUuc2V0VXNlcm5hbWVTYXZlKCcnKVxyXG4gICAgICAvLyAgIHN0b3JlLnNldFBhc3N3b3JkU2F2ZSgnJylcclxuICAgICAgLy8gfVxyXG4gICAgICBcclxuICAgICAgLy8g6Lez6L2s5Yiw6aaW6aG1XHJcbiAgICAgIC8vIHJvdXRlci5wdXNoKCcvJylcclxuICAgIH0sIDEwMDApXHJcbiAgfSBjYXRjaCAoZXJyb3IpIHtcclxuICAgIGxvYWRpbmcudmFsdWUgPSBmYWxzZVxyXG4gICAgRWxNZXNzYWdlLmVycm9yKCfnmbvlvZXlpLHotKXvvIzor7fmo4Dmn6XotKblj7flr4bnoIEnKVxyXG4gICAgY29uc29sZS5lcnJvcign55m75b2V5aSx6LSlOicsIGVycm9yKVxyXG4gIH1cclxufVxyXG5cclxuLy8g5Yid5aeL5a+G56CBXHJcbmNvbnN0IGluaXRQYXNzd29yZCA9IGFzeW5jICgpID0+IHtcclxuICBpZiAoIXJlc2V0Rm9ybVJlZi52YWx1ZSkgcmV0dXJuXHJcbiAgXHJcbiAgdHJ5IHtcclxuICAgIGF3YWl0IHJlc2V0Rm9ybVJlZi52YWx1ZS52YWxpZGF0ZSgpXHJcbiAgICBsb2FkaW5nLnZhbHVlID0gdHJ1ZVxyXG4gICAgXHJcbiAgICAvLyDlrp7pmYXpobnnm67kuK3mm7/mjaLkuLrnnJ/lrp7nmoRBUEnosIPnlKhcclxuICAgIC8vIGNvbnN0IHJlcyA9IGF3YWl0IHJlc2V0UGFzc3dvcmQoe1xyXG4gICAgLy8gICAuLi5yZXNldEZvcm0sXHJcbiAgICAvLyAgIHZhbGlkYXRlQ29kZUlkOiBpZC52YWx1ZVxyXG4gICAgLy8gfSlcclxuICAgIFxyXG4gICAgLy8g5qih5ouf6YeN572u5oiQ5YqfXHJcbiAgICBzZXRUaW1lb3V0KCgpID0+IHtcclxuICAgICAgRWxNZXNzYWdlLnN1Y2Nlc3MoJ+WvhueggeW3sumHjee9ru+8jOivt+afpeaUtumCruS7ticpXHJcbiAgICAgIGxvYWRpbmcudmFsdWUgPSBmYWxzZVxyXG4gICAgICBiYWNrTG9naW4oKVxyXG4gICAgfSwgMTAwMClcclxuICB9IGNhdGNoIChlcnJvcikge1xyXG4gICAgbG9hZGluZy52YWx1ZSA9IGZhbHNlXHJcbiAgICBFbE1lc3NhZ2UuZXJyb3IoJ+mHjee9ruWksei0pe+8jOivt+ajgOafpeS/oeaBrycpXHJcbiAgICBjb25zb2xlLmVycm9yKCfph43nva7lr4bnoIHlpLHotKU6JywgZXJyb3IpXHJcbiAgfVxyXG59XHJcblxyXG4vLyDnlKjmiLfms6jlhoxcclxuY29uc3QgcmVnaXN0ZXIgPSBhc3luYyAoKSA9PiB7XHJcbiAgaWYgKCFyZWdpc3RlckZvcm1SZWYudmFsdWUpIHJldHVyblxyXG4gIFxyXG4gIHRyeSB7XHJcbiAgICBhd2FpdCByZWdpc3RlckZvcm1SZWYudmFsdWUudmFsaWRhdGUoKVxyXG4gICAgbG9hZGluZy52YWx1ZSA9IHRydWVcclxuICAgIFxyXG4gICAgLy8g5a6e6ZmF6aG555uu5Lit5pu/5o2i5Li655yf5a6e55qEQVBJ6LCD55SoXHJcbiAgICAvLyBjb25zdCByZXMgPSBhd2FpdCByZWdpc3RlclVzZXIoe1xyXG4gICAgLy8gICAuLi5yZWdpc3RlckZvcm0sXHJcbiAgICAvLyAgIHZhbGlkYXRlQ29kZUlkOiBpZC52YWx1ZVxyXG4gICAgLy8gfSlcclxuICAgIFxyXG4gICAgLy8g5qih5ouf5rOo5YaM5oiQ5YqfXHJcbiAgICBzZXRUaW1lb3V0KCgpID0+IHtcclxuICAgICAgRWxNZXNzYWdlLnN1Y2Nlc3MoJ+azqOWGjOaIkOWKnycpXHJcbiAgICAgIGxvYWRpbmcudmFsdWUgPSBmYWxzZVxyXG4gICAgICBiYWNrTG9naW4oKVxyXG4gICAgfSwgMTAwMClcclxuICB9IGNhdGNoIChlcnJvcikge1xyXG4gICAgbG9hZGluZy52YWx1ZSA9IGZhbHNlXHJcbiAgICBFbE1lc3NhZ2UuZXJyb3IoJ+azqOWGjOWksei0pe+8jOivt+ajgOafpeS/oeaBrycpXHJcbiAgICBjb25zb2xlLmVycm9yKCfms6jlhozlpLHotKU6JywgZXJyb3IpXHJcbiAgfVxyXG59XHJcblxyXG4vLyDpobXpnaLliqDovb3ml7bojrflj5bpqozor4HnoIFcclxub25Nb3VudGVkKGFzeW5jICgpID0+IHtcclxuICBhd2FpdCBjaGFuZ2VWYWxpQ29kZSgpXHJcbiAgXHJcbiAgLy8g5a6e6ZmF6aG555uu5Lit5oGi5aSN6K6w5L2P5a+G56CB5Yqf6IO9XHJcbiAgLy8gY29uc3Qgc3RvcmUgPSB1c2VBcHBTdG9yZSgpXHJcbiAgLy8gaWYgKHN0b3JlLnJlbWVtYmVyICYmIHN0b3JlLnVzZXJuYW1lU2F2ZSAmJiBzdG9yZS5wYXNzd29yZFNhdmUpIHtcclxuICAvLyAgIHRyeSB7XHJcbiAgLy8gICAgIGxvZ2luRm9ybS51c2VybmFtZSA9IEJhc2U2NC5kZWNvZGUoc3RvcmUudXNlcm5hbWVTYXZlKVxyXG4gIC8vICAgICBsb2dpbkZvcm0ucGFzc3dvcmQgPSBCYXNlNjQuZGVjb2RlKHN0b3JlLnBhc3N3b3JkU2F2ZSlcclxuICAvLyAgICAgcmVtZW1iZXIudmFsdWUgPSB0cnVlXHJcbiAgLy8gICB9IGNhdGNoIChlKSB7XHJcbiAgLy8gICAgIGNvbnNvbGUuZXJyb3IoJ+ino+eggeS/neWtmOeahOeZu+W9leS/oeaBr+Wksei0pTonLCBlKVxyXG4gIC8vICAgfVxyXG4gIC8vIH1cclxufSlcclxuPC9zY3JpcHQ+XHJcblxyXG48c3R5bGUgc2NvcGVkPlxyXG4ubG9naW4tY29udGFpbmVyIHtcclxuICBtaW4taGVpZ2h0OiAxMDB2aDtcclxuICBkaXNwbGF5OiBmbGV4O1xyXG4gIGZsZXgtZGlyZWN0aW9uOiBjb2x1bW47XHJcbiAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XHJcbiAgYWxpZ24taXRlbXM6IGNlbnRlcjtcclxuICBiYWNrZ3JvdW5kLWNvbG9yOiAjZjVmN2ZhO1xyXG4gIHBhZGRpbmc6IDIwcHg7XHJcbn1cclxuXHJcbi5sb2dpbi1mb3JtLXdyYXBwZXIge1xyXG4gIGJhY2tncm91bmQ6IHdoaXRlO1xyXG4gIGJvcmRlci1yYWRpdXM6IDEycHg7XHJcbiAgYm94LXNoYWRvdzogMCA4cHggMzJweCByZ2JhKDAsIDAsIDAsIDAuMSk7XHJcbiAgcGFkZGluZzogMzBweDtcclxuICB3aWR0aDogMTAwJTtcclxuICBtYXgtd2lkdGg6IDQwMHB4O1xyXG59XHJcblxyXG4ubG9naW4taGVhZGVyIHtcclxuICB0ZXh0LWFsaWduOiBjZW50ZXI7XHJcbiAgbWFyZ2luLWJvdHRvbTogMzBweDtcclxufVxyXG5cclxuLmxvZ28tYXJlYSB7XHJcbiAgZGlzcGxheTogZmxleDtcclxuICBmbGV4LWRpcmVjdGlvbjogY29sdW1uO1xyXG4gIGFsaWduLWl0ZW1zOiBjZW50ZXI7XHJcbn1cclxuXHJcbi5sb2dvIHtcclxuICB3aWR0aDogODBweDtcclxuICBoZWlnaHQ6IDgwcHg7XHJcbiAgbWFyZ2luLWJvdHRvbTogMTZweDtcclxufVxyXG5cclxuLnN5c3RlbS10aXRsZSB7XHJcbiAgZm9udC1zaXplOiAyNHB4O1xyXG4gIGNvbG9yOiAjMzAzMTMzO1xyXG4gIG1hcmdpbjogMDtcclxufVxyXG5cclxuLmZvcm0tY29udGVudCB7XHJcbiAgd2lkdGg6IDEwMCU7XHJcbn1cclxuXHJcbi5sb2dpbi1mb3JtIHtcclxuICB3aWR0aDogMTAwJTtcclxufVxyXG5cclxuLm1vZGVybi1pbnB1dCB7XHJcbiAgYm9yZGVyLXJhZGl1czogOHB4O1xyXG59XHJcblxyXG4ubW9kZXJuLXNlbGVjdCB7XHJcbiAgd2lkdGg6IDEwMCU7XHJcbiAgYm9yZGVyLXJhZGl1czogOHB4O1xyXG59XHJcblxyXG4uY29kZS1pbWFnZSB7XHJcbiAgYmFja2dyb3VuZDogI2Y1ZjdmYTtcclxuICBib3JkZXI6IDFweCBzb2xpZCAjZGNkZmU2O1xyXG59XHJcblxyXG4ubG9naW4tb3B0aW9ucyB7XHJcbiAgZGlzcGxheTogZmxleDtcclxuICBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47XHJcbiAgYWxpZ24taXRlbXM6IGNlbnRlcjtcclxuICBtYXJnaW4tYm90dG9tOiAyMHB4O1xyXG59XHJcblxyXG4uZm9yZ290LXBhc3N3b3JkIHtcclxuICBjb2xvcjogIzE2NURGRjtcclxuICBjdXJzb3I6IHBvaW50ZXI7XHJcbn1cclxuXHJcbi5mb3Jnb3QtcGFzc3dvcmQ6aG92ZXIge1xyXG4gIHRleHQtZGVjb3JhdGlvbjogdW5kZXJsaW5lO1xyXG59XHJcblxyXG4ubG9naW4tYnV0dG9uIHtcclxuICB3aWR0aDogMTAwJTtcclxuICBoZWlnaHQ6IDQwcHg7XHJcbiAgYm9yZGVyLXJhZGl1czogOHB4O1xyXG4gIGZvbnQtc2l6ZTogMTZweDtcclxufVxyXG5cclxuLnJlZ2lzdGVyLXdlY2hhdC1vcHRpb25zIHtcclxuICBkaXNwbGF5OiBmbGV4O1xyXG4gIGp1c3RpZnktY29udGVudDogY2VudGVyO1xyXG4gIGFsaWduLWl0ZW1zOiBjZW50ZXI7XHJcbiAgbWFyZ2luLXRvcDogMjBweDtcclxuICBnYXA6IDE2cHg7XHJcbn1cclxuXHJcbi5yZWdpc3Rlci1saW5rIHtcclxuICBjb2xvcjogIzE2NURGRjtcclxuICBjdXJzb3I6IHBvaW50ZXI7XHJcbn1cclxuXHJcbi5yZWdpc3Rlci1saW5rOmhvdmVyIHtcclxuICB0ZXh0LWRlY29yYXRpb246IHVuZGVybGluZTtcclxufVxyXG5cclxuLnd4LWxvZ2luIHtcclxuICBjb2xvcjogIzRDQUY1MDtcclxuICBjdXJzb3I6IHBvaW50ZXI7XHJcbn1cclxuXHJcbi5kaXZpZGVyIHtcclxuICBjb2xvcjogI2RjZGZlNjtcclxufVxyXG5cclxuLmZvcm0tdGl0bGUge1xyXG4gIHRleHQtYWxpZ246IGNlbnRlcjtcclxuICBmb250LXNpemU6IDIwcHg7XHJcbiAgY29sb3I6ICMzMDMxMzM7XHJcbiAgbWFyZ2luLWJvdHRvbTogMjRweDtcclxufVxyXG5cclxuLmZvcm0tbGFiZWwge1xyXG4gIG1hcmdpbi1ib3R0b206IDE2cHg7XHJcbn1cclxuXHJcbi5mb3JtLWFjdGlvbnMge1xyXG4gIGRpc3BsYXk6IGZsZXg7XHJcbiAganVzdGlmeS1jb250ZW50OiBzcGFjZS1iZXR3ZWVuO1xyXG4gIGdhcDogMTZweDtcclxuICBtYXJnaW4tdG9wOiAyNHB4O1xyXG59XHJcblxyXG4uYWN0aW9uLWJ1dHRvbiB7XHJcbiAgZmxleDogMTtcclxuICBib3JkZXItcmFkaXVzOiA4cHg7XHJcbn1cclxuXHJcbi5sb2dpbi1mb290ZXIge1xyXG4gIG1hcmdpbi10b3A6IDI0cHg7XHJcbiAgdGV4dC1hbGlnbjogY2VudGVyO1xyXG4gIGNvbG9yOiAjOTA5Mzk5O1xyXG4gIGZvbnQtc2l6ZTogMTRweDtcclxufVxyXG48L3N0eWxlPlxyXG4iXSwiZmlsZSI6IkQ6L3RlYWNoL3dlYi93ZWItdnVlL3NyYy9Mb2dpbi52dWUifQ==

@@ -1,0 +1,483 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/views/person/StudentInfo.vue");/* unplugin-vue-components disabled */import { ElDatePicker as __unplugin_components_0 } from "/node_modules/.vite/deps/element-plus_es.js?v=ea897a81";import "/node_modules/.vite/deps/element-plus_es_components_base_style_index.js?v=ea897a81";import "/node_modules/.vite/deps/element-plus_es_components_date-picker_style_index.js?v=ea897a81";
+import { getDictionaryOptionItemList } from "/src/services/systemServ.ts";
+import { getStudentInfo, studentEditSave, checkStudentNumExists } from "/src/services/personServ.ts";
+import { defineComponent } from "/node_modules/.vite/deps/vue.js?v=ea897a81";
+import router from "/src/router/index.ts";
+import { getOptionItem } from "/src/tools/comMethod.ts";
+import { formatDate } from "/src/tools/comMethod.ts";
+const _sfc_main = defineComponent({
+  //数据
+  data: () => ({
+    valid: false,
+    personId: null,
+    form: { gender: "0" },
+    // 初始化为空字符串或默认值
+    birthday: /* @__PURE__ */ new Date(),
+    gender: { value: "0" },
+    // 默认选择未选择
+    genderList: [],
+    nameRules: [],
+    emailRules: [],
+    numError: "",
+    submitting: false
+  }),
+  //页面加载方法, 获取性别选择列表,获取学生信息,注意async和await的使用
+  async created() {
+    const res = this.$route.query.personId;
+    if (res != null) {
+      this.personId = parseInt(res.toString());
+    }
+    this.genderList = await getDictionaryOptionItemList("XBM");
+    if (this.personId != null) {
+      this.form = await getStudentInfo(this.personId);
+      this.birthday = new Date(this.form.birthday);
+      this.gender = getOptionItem(this.genderList, this.form.gender);
+    }
+  },
+  methods: {
+    // 检查学号是否已存在
+    async checkNumUnique() {
+      if (!this.form.num) {
+        this.numError = "\u5B66\u53F7\u4E0D\u80FD\u4E3A\u7A7A";
+        return false;
+      }
+      const res = await checkStudentNumExists(this.form.num, this.personId);
+      if (res.code === 0 && res.data.exists) {
+        this.numError = "\u5B66\u53F7\u5DF2\u5B58\u5728\uFF0C\u8BF7\u4F7F\u7528\u5176\u4ED6\u5B66\u53F7";
+        return false;
+      }
+      this.numError = "";
+      return true;
+    },
+    // 学号输入框失去焦点时检查
+    async onNumBlur() {
+      if (this.form.num) {
+        await this.checkNumUnique();
+      } else {
+        this.numError = "";
+      }
+    },
+    //提交表单
+    async submit() {
+      if (this.submitting)
+        return;
+      const isNumUnique = await this.checkNumUnique();
+      if (!isNumUnique) {
+        alert(this.numError);
+        return;
+      }
+      if (!this.form.num) {
+        alert("\u5B66\u53F7\u4E0D\u80FD\u4E3A\u7A7A");
+        return;
+      }
+      if (!this.form.name) {
+        alert("\u59D3\u540D\u4E0D\u80FD\u4E3A\u7A7A");
+        return;
+      }
+      this.form.gender = this.gender.value || "0";
+      this.form.birthday = formatDate(this.birthday);
+      this.submitting = true;
+      try {
+        const submitPersonId = this.personId === null || this.personId === void 0 ? null : Number(this.personId);
+        console.log("\u63D0\u4EA4\u7684\u5B66\u751F\u4FE1\u606F:", this.form);
+        console.log("\u5F53\u524DpersonId:", submitPersonId);
+        const res = await studentEditSave(submitPersonId, this.form);
+        console.log("\u63D0\u4EA4\u7ED3\u679C:", res);
+        if (res.code == 0) {
+          alert("\u4FDD\u5B58\u6210\u529F");
+          router.push({ path: "/Student" });
+        } else {
+          if (res.msg && res.msg.includes("\u5B66\u53F7\u5DF2\u7ECF\u5B58\u5728")) {
+            alert(res.msg + "\uFF0C\u8BF7\u5C1D\u8BD5\u4F7F\u7528\u5176\u4ED6\u5B66\u53F7\u6216\u5148\u67E5\u8BE2\u8BE5\u5B66\u53F7\u7684\u5B66\u751F\u4FE1\u606F\u3002");
+          } else {
+            alert(`\u4FDD\u5B58\u5931\u8D25: ${res.msg || "\u672A\u77E5\u9519\u8BEF"}`);
+          }
+        }
+      } catch (error) {
+        console.error("\u4FDD\u5B58\u5B66\u751F\u4FE1\u606F\u65F6\u51FA\u9519:", error);
+        alert("\u64CD\u4F5C\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u8FDE\u63A5\u6216\u7A0D\u540E\u91CD\u8BD5");
+      } finally {
+        this.submitting = false;
+      }
+    }
+  }
+});
+import { createElementVNode as _createElementVNode, vModelText as _vModelText, withDirectives as _withDirectives, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, renderList as _renderList, Fragment as _Fragment, vModelSelect as _vModelSelect, resolveComponent as _resolveComponent, createVNode as _createVNode } from "/node_modules/.vite/deps/vue.js?v=ea897a81";
+const _hoisted_1 = { class: "base_form" };
+const _hoisted_2 = {
+  class: "form-div",
+  style: { "margin-top": "5px" }
+};
+const _hoisted_3 = { class: "content" };
+const _hoisted_4 = { colspan: "1" };
+const _hoisted_5 = {
+  key: 0,
+  style: { "color": "red", "font-size": "12px" }
+};
+const _hoisted_6 = { colspan: "1" };
+const _hoisted_7 = { colspan: "1" };
+const _hoisted_8 = { colspan: "1" };
+const _hoisted_9 = { colspan: "1" };
+const _hoisted_10 = { colspan: "1" };
+const _hoisted_11 = { colspan: "1" };
+const _hoisted_12 = ["value"];
+const _hoisted_13 = { colspan: "1" };
+const _hoisted_14 = { colspan: "1" };
+const _hoisted_15 = { colspan: "1" };
+const _hoisted_16 = { colspan: "1" };
+const _hoisted_17 = { colspan: "2" };
+const _hoisted_18 = ["disabled"];
+function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
+  const _component_el_date_picker = __unplugin_components_0;
+  return _openBlock(), _createElementBlock("div", _hoisted_1, [
+    _cache[25] || (_cache[25] = _createElementVNode(
+      "div",
+      { class: "base_header" },
+      [
+        _createElementVNode("div", { class: "blue_column" }),
+        _createElementVNode("div", { class: "base_title" }, "\u5B66\u751F\u4FE1\u606F")
+      ],
+      -1
+      /* CACHED */
+    )),
+    _createElementVNode("div", _hoisted_2, [
+      _createElementVNode("table", _hoisted_3, [
+        _createElementVNode("tr", null, [
+          _cache[13] || (_cache[13] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u5B66\u53F7",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_4, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => _ctx.form.num = $event),
+                style: { "width": "97%" },
+                onBlur: _cache[1] || (_cache[1] = (...args) => _ctx.onNumBlur && _ctx.onNumBlur(...args))
+              },
+              null,
+              544
+              /* NEED_HYDRATION, NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.num]
+            ]),
+            _ctx.numError ? (_openBlock(), _createElementBlock(
+              "span",
+              _hoisted_5,
+              _toDisplayString(_ctx.numError),
+              1
+              /* TEXT */
+            )) : _createCommentVNode("v-if", true)
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[14] || (_cache[14] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u59D3\u540D",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_6, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => _ctx.form.name = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.name]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[15] || (_cache[15] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u5B66\u9662",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_7, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => _ctx.form.dept = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.dept]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[16] || (_cache[16] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u4E13\u4E1A",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_8, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => _ctx.form.major = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.major]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[17] || (_cache[17] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u73ED\u7EA7",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_9, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => _ctx.form.className = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.className]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[18] || (_cache[18] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u8BC1\u4EF6\u53F7\u7801",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_10, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => _ctx.form.card = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.card]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[20] || (_cache[20] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u6027\u522B",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_11, [
+            _withDirectives(_createElementVNode(
+              "select",
+              {
+                class: "commInput",
+                "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => _ctx.form.gender = $event),
+                style: { "width": "97%" }
+              },
+              [
+                _cache[19] || (_cache[19] = _createElementVNode(
+                  "option",
+                  { value: "0" },
+                  "\u8BF7\u9009\u62E9...",
+                  -1
+                  /* CACHED */
+                )),
+                (_openBlock(true), _createElementBlock(
+                  _Fragment,
+                  null,
+                  _renderList(_ctx.genderList, (item) => {
+                    return _openBlock(), _createElementBlock("option", {
+                      key: item.value,
+                      value: item.value
+                    }, _toDisplayString(item.title), 9, _hoisted_12);
+                  }),
+                  128
+                  /* KEYED_FRAGMENT */
+                ))
+              ],
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelSelect, _ctx.form.gender]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[21] || (_cache[21] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u51FA\u751F\u65E5\u671F",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_13, [
+            _createVNode(_component_el_date_picker, {
+              modelValue: _ctx.birthday,
+              "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => _ctx.birthday = $event),
+              type: "date",
+              style: { "width": "100%" },
+              placeholder: "\u9009\u62E9\u51FA\u751F\u65E5\u671F"
+            }, null, 8, ["modelValue"])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[22] || (_cache[22] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u90AE\u7BB1",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_14, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => _ctx.form.email = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.email]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[23] || (_cache[23] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u7535\u8BDD",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_15, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => _ctx.form.phone = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.phone]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _cache[24] || (_cache[24] = _createElementVNode(
+            "td",
+            {
+              colspan: "1",
+              style: { "text-align": "right" }
+            },
+            "\u5730\u5740",
+            -1
+            /* CACHED */
+          )),
+          _createElementVNode("td", _hoisted_16, [
+            _withDirectives(_createElementVNode(
+              "input",
+              {
+                "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => _ctx.form.address = $event),
+                style: { "width": "97%" }
+              },
+              null,
+              512
+              /* NEED_PATCH */
+            ), [
+              [_vModelText, _ctx.form.address]
+            ])
+          ])
+        ]),
+        _createElementVNode("tr", null, [
+          _createElementVNode("td", _hoisted_17, [
+            _createElementVNode("button", {
+              class: "commButton",
+              onClick: _cache[12] || (_cache[12] = (...args) => _ctx.submit && _ctx.submit(...args)),
+              disabled: _ctx.submitting
+            }, _toDisplayString(_ctx.submitting ? "\u63D0\u4EA4\u4E2D..." : "\u63D0\u4EA4"), 9, _hoisted_18)
+          ])
+        ])
+      ])
+    ])
+  ]);
+}
+_sfc_main.__hmrId = "0e91668f";
+typeof __VUE_HMR_RUNTIME__ !== "undefined" && __VUE_HMR_RUNTIME__.createRecord(_sfc_main.__hmrId, _sfc_main);
+import.meta.hot.accept((mod) => {
+  if (!mod)
+    return;
+  const { default: updated, _rerender_only } = mod;
+  if (_rerender_only) {
+    __VUE_HMR_RUNTIME__.rerender(updated.__hmrId, updated.render);
+  } else {
+    __VUE_HMR_RUNTIME__.reload(updated.__hmrId, updated);
+  }
+});
+import _export_sfc from "/@id/__x00__plugin-vue:export-helper";
+export default /* @__PURE__ */ _export_sfc(_sfc_main, [["render", _sfc_render], ["__file", "D:/teach/web/web-vue/src/views/person/StudentInfo.vue"]]);
+
+//# sourceMappingURL=data:application/json;base64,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QUpIO0FBQWlEO0FBQUE7QUFBckM7QUFBSTs7QUFBMEI7QUFBRTtBQUFBO0FBQUE7QUFHdkM7QUFESDtBQUFtRDtBQUFBO0FBQXZCO0FBQUU7Ozs7OztBQUFGOzs7O0FBTzNCO0FBREU7QUFEMEc7QUFBL0Y7QUFBcUI7QUFBbUI7QUFBeUIiLCJuYW1lcyI6W10sInNvdXJjZXMiOlsiU3R1ZGVudEluZm8udnVlIl0sInNvdXJjZXNDb250ZW50IjpbIjx0ZW1wbGF0ZT5cclxuICA8ZGl2IGNsYXNzPVwiYmFzZV9mb3JtXCI+XHJcbiAgICA8ZGl2IGNsYXNzPVwiYmFzZV9oZWFkZXJcIj5cclxuICAgICAgPGRpdiBjbGFzcz1cImJsdWVfY29sdW1uXCI+PC9kaXY+XHJcbiAgICAgIDxkaXYgY2xhc3M9XCJiYXNlX3RpdGxlXCI+5a2m55Sf5L+h5oGvPC9kaXY+XHJcbiAgICA8L2Rpdj5cclxuICAgIDxkaXYgY2xhc3M9XCJmb3JtLWRpdlwiIHN0eWxlPVwibWFyZ2luLXRvcDogNXB4XCI+XHJcbiAgICAgIDx0YWJsZSBjbGFzcz1cImNvbnRlbnRcIj5cclxuICAgICAgICA8dHI+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIiBzdHlsZT1cInRleHQtYWxpZ246IHJpZ2h0XCI+5a2m5Y+3PC90ZD5cclxuICAgICAgICAgIDx0ZCBjb2xzcGFuPVwiMVwiPlxyXG4gICAgICAgICAgICA8aW5wdXQgdi1tb2RlbD1cImZvcm0ubnVtXCIgc3R5bGU9XCJ3aWR0aDogOTclXCIgQGJsdXI9XCJvbk51bUJsdXJcIiAvPlxyXG4gICAgICAgICAgICA8c3BhbiB2LWlmPVwibnVtRXJyb3JcIiBzdHlsZT1cImNvbG9yOiByZWQ7IGZvbnQtc2l6ZTogMTJweDtcIj57eyBudW1FcnJvciB9fTwvc3Bhbj5cclxuICAgICAgICAgIDwvdGQ+XHJcbiAgICAgICAgPC90cj5cclxuICAgICAgICA8dHI+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIiBzdHlsZT1cInRleHQtYWxpZ246IHJpZ2h0XCI+5aeT5ZCNPC90ZD5cclxuICAgICAgICAgIDx0ZCBjb2xzcGFuPVwiMVwiPjxpbnB1dCB2LW1vZGVsPVwiZm9ybS5uYW1lXCIgc3R5bGU9XCJ3aWR0aDogOTclXCIgLz48L3RkPlxyXG4gICAgICAgIDwvdHI+XHJcbiAgICAgICAgPHRyPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCIgc3R5bGU9XCJ0ZXh0LWFsaWduOiByaWdodFwiPuWtpumZojwvdGQ+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIj48aW5wdXQgdi1tb2RlbD1cImZvcm0uZGVwdFwiIHN0eWxlPVwid2lkdGg6IDk3JVwiIC8+PC90ZD5cclxuICAgICAgICA8L3RyPlxyXG4gICAgICAgIDx0cj5cclxuICAgICAgICAgIDx0ZCBjb2xzcGFuPVwiMVwiIHN0eWxlPVwidGV4dC1hbGlnbjogcmlnaHRcIj7kuJPkuJo8L3RkPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCI+PGlucHV0IHYtbW9kZWw9XCJmb3JtLm1ham9yXCIgc3R5bGU9XCJ3aWR0aDogOTclXCIgLz48L3RkPlxyXG4gICAgICAgIDwvdHI+XHJcbiAgICAgICAgPHRyPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCIgc3R5bGU9XCJ0ZXh0LWFsaWduOiByaWdodFwiPuePree6pzwvdGQ+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIj5cclxuICAgICAgICAgICAgPGlucHV0IHYtbW9kZWw9XCJmb3JtLmNsYXNzTmFtZVwiIHN0eWxlPVwid2lkdGg6IDk3JVwiIC8+XHJcbiAgICAgICAgICA8L3RkPlxyXG4gICAgICAgIDwvdHI+XHJcbiAgICAgICAgPHRyPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCIgc3R5bGU9XCJ0ZXh0LWFsaWduOiByaWdodFwiPuivgeS7tuWPt+eggTwvdGQ+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIj48aW5wdXQgdi1tb2RlbD1cImZvcm0uY2FyZFwiIHN0eWxlPVwid2lkdGg6IDk3JVwiIC8+PC90ZD5cclxuICAgICAgICA8L3RyPlxyXG4gICAgICAgIDx0cj5cclxuICAgICAgICAgIDx0ZCBjb2xzcGFuPVwiMVwiIHN0eWxlPVwidGV4dC1hbGlnbjogcmlnaHRcIj7mgKfliKs8L3RkPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCI+XHJcbiAgICAgICAgICAgIDxzZWxlY3QgY2xhc3M9XCJjb21tSW5wdXRcIiB2LW1vZGVsPVwiZm9ybS5nZW5kZXJcIiBzdHlsZT1cIndpZHRoOiA5NyVcIj5cclxuICAgICAgICAgICAgICA8b3B0aW9uIHZhbHVlPVwiMFwiPuivt+mAieaLqS4uLjwvb3B0aW9uPlxyXG4gICAgICAgICAgICAgIDxvcHRpb24gdi1mb3I9XCJpdGVtIGluIGdlbmRlckxpc3RcIiA6a2V5PVwiaXRlbS52YWx1ZVwiIDp2YWx1ZT1cIml0ZW0udmFsdWVcIj5cclxuICAgICAgICAgICAgICAgIHt7IGl0ZW0udGl0bGUgfX1cclxuICAgICAgICAgICAgICA8L29wdGlvbj5cclxuICAgICAgICAgICAgPC9zZWxlY3Q+XHJcbiAgICAgICAgICA8L3RkPlxyXG4gICAgICAgIDwvdHI+XHJcbiAgICAgICAgPHRyPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCIgc3R5bGU9XCJ0ZXh0LWFsaWduOiByaWdodFwiPuWHuueUn+aXpeacnzwvdGQ+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIj5cclxuICAgICAgICAgICAgPGVsLWRhdGUtcGlja2VyIHYtbW9kZWw9XCJiaXJ0aGRheVwiIHR5cGU9XCJkYXRlXCIgc3R5bGU9XCJ3aWR0aDogMTAwJVwiIHBsYWNlaG9sZGVyPVwi6YCJ5oup5Ye655Sf5pel5pyfXCIgLz5cclxuICAgICAgICAgIDwvdGQ+XHJcbiAgICAgICAgPC90cj5cclxuICAgICAgICA8dHI+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIiBzdHlsZT1cInRleHQtYWxpZ246IHJpZ2h0XCI+6YKu566xPC90ZD5cclxuICAgICAgICAgIDx0ZCBjb2xzcGFuPVwiMVwiPjxpbnB1dCB2LW1vZGVsPVwiZm9ybS5lbWFpbFwiIHN0eWxlPVwid2lkdGg6IDk3JVwiIC8+PC90ZD5cclxuICAgICAgICA8L3RyPlxyXG4gICAgICAgIDx0cj5cclxuICAgICAgICAgIDx0ZCBjb2xzcGFuPVwiMVwiIHN0eWxlPVwidGV4dC1hbGlnbjogcmlnaHRcIj7nlLXor508L3RkPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCI+PGlucHV0IHYtbW9kZWw9XCJmb3JtLnBob25lXCIgc3R5bGU9XCJ3aWR0aDogOTclXCIgLz48L3RkPlxyXG4gICAgICAgIDwvdHI+XHJcbiAgICAgICAgPHRyPlxyXG4gICAgICAgICAgPHRkIGNvbHNwYW49XCIxXCIgc3R5bGU9XCJ0ZXh0LWFsaWduOiByaWdodFwiPuWcsOWdgDwvdGQ+XHJcbiAgICAgICAgICA8dGQgY29sc3Bhbj1cIjFcIj5cclxuICAgICAgICAgICAgPGlucHV0IHYtbW9kZWw9XCJmb3JtLmFkZHJlc3NcIiBzdHlsZT1cIndpZHRoOiA5NyVcIiAvPlxyXG4gICAgICAgICAgPC90ZD5cclxuICAgICAgICA8L3RyPlxyXG4gICAgICAgIDx0cj5cclxuICAgICAgICAgIDx0ZCBjb2xzcGFuPVwiMlwiPlxyXG4gICAgICAgICAgICA8YnV0dG9uIGNsYXNzPVwiY29tbUJ1dHRvblwiIEBjbGljaz1cInN1Ym1pdFwiIDpkaXNhYmxlZD1cInN1Ym1pdHRpbmdcIj57eyBzdWJtaXR0aW5nID8gJ+aPkOS6pOS4rS4uLicgOiAn5o+Q5LqkJyB9fTwvYnV0dG9uPlxyXG4gICAgICAgICAgPC90ZD5cclxuICAgICAgICA8L3RyPlxyXG4gICAgICA8L3RhYmxlPlxyXG4gICAgPC9kaXY+XHJcbiAgPC9kaXY+XHJcbjwvdGVtcGxhdGU+XHJcbjxzY3JpcHQgbGFuZz1cInRzXCI+XHJcbmltcG9ydCB7IGdldERpY3Rpb25hcnlPcHRpb25JdGVtTGlzdCB9IGZyb20gXCJ+L3NlcnZpY2VzL3N5c3RlbVNlcnZcIjtcclxuaW1wb3J0IHsgZ2V0U3R1ZGVudEluZm8sIHN0dWRlbnRFZGl0U2F2ZSwgY2hlY2tTdHVkZW50TnVtRXhpc3RzIH0gZnJvbSBcIn4vc2VydmljZXMvcGVyc29uU2VydlwiO1xyXG5pbXBvcnQgeyBkZWZpbmVDb21wb25lbnQgfSBmcm9tIFwidnVlXCI7XHJcbmltcG9ydCByb3V0ZXIgZnJvbSBcIn4vcm91dGVyXCI7XHJcbmltcG9ydCB7IHR5cGUgT3B0aW9uSXRlbSwgdHlwZSBTdHVkZW50SXRlbSB9IGZyb20gXCJ+L21vZGVscy9nZW5lcmFsXCI7XHJcbmltcG9ydCB7IGdldE9wdGlvbkl0ZW0gfSBmcm9tIFwifi90b29scy9jb21NZXRob2RcIjtcclxuaW1wb3J0IHsgZm9ybWF0RGF0ZSB9IGZyb20gXCJ+L3Rvb2xzL2NvbU1ldGhvZFwiO1xyXG5cclxuZXhwb3J0IGRlZmF1bHQgZGVmaW5lQ29tcG9uZW50KHtcclxuICAvL+aVsOaNrlxyXG4gIGRhdGE6ICgpID0+ICh7XHJcbiAgICB2YWxpZDogZmFsc2UsXHJcbiAgICBwZXJzb25JZDogbnVsbCBhcyBudW1iZXIgfCBudWxsLFxyXG4gICAgZm9ybTogeyBnZW5kZXI6ICcwJyB9IGFzIFN0dWRlbnRJdGVtLCAvLyDliJ3lp4vljJbkuLrnqbrlrZfnrKbkuLLmiJbpu5jorqTlgLxcclxuICAgIGJpcnRoZGF5OiBuZXcgRGF0ZSgpLFxyXG4gICAgZ2VuZGVyOiB7IHZhbHVlOiAnMCcgfSBhcyBPcHRpb25JdGVtLCAvLyDpu5jorqTpgInmi6nmnKrpgInmi6lcclxuICAgIGdlbmRlckxpc3Q6IFtdIGFzIE9wdGlvbkl0ZW1bXSxcclxuICAgIG5hbWVSdWxlczogW10sXHJcbiAgICBlbWFpbFJ1bGVzOiBbXSxcclxuICAgIG51bUVycm9yOiAnJyxcclxuICAgIHN1Ym1pdHRpbmc6IGZhbHNlLFxyXG4gIH0pLFxyXG4gIC8v6aG16Z2i5Yqg6L295pa55rOVLCDojrflj5bmgKfliKvpgInmi6nliJfooags6I635Y+W5a2m55Sf5L+h5oGvLOazqOaEj2FzeW5j5ZKMYXdhaXTnmoTkvb/nlKhcclxuICBhc3luYyBjcmVhdGVkKCkge1xyXG4gICAgLy/ojrflj5bojrflj5bot6/nlLHlj4LmlbAs5LiK5LiA5Liq6aG16Z2i5Lyg6L+H5p2l55qE5a2m55SfaWRcclxuICAgIGNvbnN0IHJlcyA9IHRoaXMuJHJvdXRlLnF1ZXJ5LnBlcnNvbklkO1xyXG4gICAgaWYgKHJlcyAhPSBudWxsKSB7XHJcbiAgICAgIHRoaXMucGVyc29uSWQgPSBwYXJzZUludChyZXMudG9TdHJpbmcoKSk7XHJcbiAgICB9XHJcbiAgICB0aGlzLmdlbmRlckxpc3QgPSBhd2FpdCBnZXREaWN0aW9uYXJ5T3B0aW9uSXRlbUxpc3QoXCJYQk1cIik7XHJcbiAgICBpZiAodGhpcy5wZXJzb25JZCAhPSBudWxsKSB7XHJcbiAgICAgIHRoaXMuZm9ybSA9IGF3YWl0IGdldFN0dWRlbnRJbmZvKHRoaXMucGVyc29uSWQpO1xyXG4gICAgICB0aGlzLmJpcnRoZGF5ID0gbmV3IERhdGUodGhpcy5mb3JtLmJpcnRoZGF5KTtcclxuICAgICAgdGhpcy5nZW5kZXIgPSBnZXRPcHRpb25JdGVtKHRoaXMuZ2VuZGVyTGlzdCwgdGhpcy5mb3JtLmdlbmRlcik7XHJcbiAgICB9XHJcbiAgfSxcclxuICBtZXRob2RzOiB7XHJcbiAgICAvLyDmo4Dmn6Xlrablj7fmmK/lkKblt7LlrZjlnKhcclxuICAgIGFzeW5jIGNoZWNrTnVtVW5pcXVlKCkge1xyXG4gICAgICBpZiAoIXRoaXMuZm9ybS5udW0pIHtcclxuICAgICAgICB0aGlzLm51bUVycm9yID0gJ+WtpuWPt+S4jeiDveS4uuepuic7XHJcbiAgICAgICAgcmV0dXJuIGZhbHNlO1xyXG4gICAgICB9XHJcbiAgICAgIFxyXG4gICAgICBjb25zdCByZXMgPSBhd2FpdCBjaGVja1N0dWRlbnROdW1FeGlzdHModGhpcy5mb3JtLm51bSwgdGhpcy5wZXJzb25JZCk7XHJcbiAgICAgIGlmIChyZXMuY29kZSA9PT0gMCAmJiByZXMuZGF0YS5leGlzdHMpIHtcclxuICAgICAgICB0aGlzLm51bUVycm9yID0gJ+WtpuWPt+W3suWtmOWcqO+8jOivt+S9v+eUqOWFtuS7luWtpuWPtyc7XHJcbiAgICAgICAgcmV0dXJuIGZhbHNlO1xyXG4gICAgICB9XHJcbiAgICAgIFxyXG4gICAgICB0aGlzLm51bUVycm9yID0gJyc7XHJcbiAgICAgIHJldHVybiB0cnVlO1xyXG4gICAgfSxcclxuICAgIFxyXG4gICAgLy8g5a2m5Y+36L6T5YWl5qGG5aSx5Y6754Sm54K55pe25qOA5p+lXHJcbiAgICBhc3luYyBvbk51bUJsdXIoKSB7XHJcbiAgICAgIGlmICh0aGlzLmZvcm0ubnVtKSB7XHJcbiAgICAgICAgYXdhaXQgdGhpcy5jaGVja051bVVuaXF1ZSgpO1xyXG4gICAgICB9IGVsc2Uge1xyXG4gICAgICAgIHRoaXMubnVtRXJyb3IgPSAnJztcclxuICAgICAgfVxyXG4gICAgfSxcclxuICAgIFxyXG4gICAgLy/mj5DkuqTooajljZVcclxuICAgIGFzeW5jIHN1Ym1pdCgpIHtcclxuICAgICAgaWYgKHRoaXMuc3VibWl0dGluZykgcmV0dXJuO1xyXG4gICAgICBcclxuICAgICAgLy8g5qOA5p+l5a2m5Y+35ZSv5LiA5oCnXHJcbiAgICAgIGNvbnN0IGlzTnVtVW5pcXVlID0gYXdhaXQgdGhpcy5jaGVja051bVVuaXF1ZSgpO1xyXG4gICAgICBpZiAoIWlzTnVtVW5pcXVlKSB7XHJcbiAgICAgICAgYWxlcnQodGhpcy5udW1FcnJvcik7XHJcbiAgICAgICAgcmV0dXJuO1xyXG4gICAgICB9XHJcbiAgICAgIFxyXG4gICAgICAvLyDooajljZXln7rmnKzpqozor4FcclxuICAgICAgaWYgKCF0aGlzLmZvcm0ubnVtKSB7XHJcbiAgICAgICAgYWxlcnQoJ+WtpuWPt+S4jeiDveS4uuepuicpO1xyXG4gICAgICAgIHJldHVybjtcclxuICAgICAgfVxyXG4gICAgICBpZiAoIXRoaXMuZm9ybS5uYW1lKSB7XHJcbiAgICAgICAgYWxlcnQoJ+Wnk+WQjeS4jeiDveS4uuepuicpO1xyXG4gICAgICAgIHJldHVybjtcclxuICAgICAgfVxyXG4gICAgICBcclxuICAgICAgLy8g6K6+572u5oCn5Yir5YC8XHJcbiAgICAgIHRoaXMuZm9ybS5nZW5kZXIgPSB0aGlzLmdlbmRlci52YWx1ZSB8fCAnMCc7XHJcbiAgICAgIHRoaXMuZm9ybS5iaXJ0aGRheSA9IGZvcm1hdERhdGUodGhpcy5iaXJ0aGRheSk7XHJcbiAgICAgIFxyXG4gICAgICB0aGlzLnN1Ym1pdHRpbmcgPSB0cnVlO1xyXG4gICAgICB0cnkge1xyXG4gICAgICAgIC8vIOehruS/nXBlcnNvbklk5Zyo5o+Q5Lqk5pe25piv5q2j56Gu55qE57G75Z6LXHJcbiAgICAgICAgY29uc3Qgc3VibWl0UGVyc29uSWQgPSB0aGlzLnBlcnNvbklkID09PSBudWxsIHx8IHRoaXMucGVyc29uSWQgPT09IHVuZGVmaW5lZCA/IG51bGwgOiBOdW1iZXIodGhpcy5wZXJzb25JZCk7XHJcbiAgICAgICAgY29uc29sZS5sb2coJ+aPkOS6pOeahOWtpueUn+S/oeaBrzonLCB0aGlzLmZvcm0pO1xyXG4gICAgICAgIGNvbnNvbGUubG9nKCflvZPliY1wZXJzb25JZDonLCBzdWJtaXRQZXJzb25JZCk7XHJcbiAgICAgICAgXHJcbiAgICAgICAgY29uc3QgcmVzID0gYXdhaXQgc3R1ZGVudEVkaXRTYXZlKHN1Ym1pdFBlcnNvbklkLCB0aGlzLmZvcm0pO1xyXG4gICAgICAgIGNvbnNvbGUubG9nKCfmj5DkuqTnu5Pmnpw6JywgcmVzKTtcclxuICAgICAgICBcclxuICAgICAgICBpZiAocmVzLmNvZGUgPT0gMCkge1xyXG4gICAgICAgICAgYWxlcnQoJ+S/neWtmOaIkOWKnycpO1xyXG4gICAgICAgICAgcm91dGVyLnB1c2goeyBwYXRoOiBcIi9TdHVkZW50XCIgfSk7XHJcbiAgICAgICAgfSBlbHNlIHtcclxuICAgICAgICAgIC8vIOeJueWIq+WkhOeQhuWtpuWPt+W3suWtmOWcqOeahOaDheWGte+8jOaPkOS+m+abtOaYjuehrueahOaPkOekulxyXG4gICAgICAgICAgaWYgKHJlcy5tc2cgJiYgcmVzLm1zZy5pbmNsdWRlcygn5a2m5Y+35bey57uP5a2Y5ZyoJykpIHtcclxuICAgICAgICAgICAgYWxlcnQocmVzLm1zZyArICfvvIzor7flsJ3or5Xkvb/nlKjlhbbku5blrablj7fmiJblhYjmn6Xor6Lor6Xlrablj7fnmoTlrabnlJ/kv6Hmga/jgIInKTtcclxuICAgICAgICAgIH0gZWxzZSB7XHJcbiAgICAgICAgICAgIGFsZXJ0KGDkv53lrZjlpLHotKU6ICR7cmVzLm1zZyB8fCAn5pyq55+l6ZSZ6K+vJ31gKTtcclxuICAgICAgICAgIH1cclxuICAgICAgICB9XHJcbiAgICAgIH0gY2F0Y2ggKGVycm9yKSB7XHJcbiAgICAgICAgY29uc29sZS5lcnJvcign5L+d5a2Y5a2m55Sf5L+h5oGv5pe25Ye66ZSZOicsIGVycm9yKTtcclxuICAgICAgICBhbGVydCgn5pON5L2c5aSx6LSl77yM6K+35qOA5p+l572R57uc6L+e5o6l5oiW56iN5ZCO6YeN6K+VJyk7XHJcbiAgICAgIH0gZmluYWxseSB7XHJcbiAgICAgICAgdGhpcy5zdWJtaXR0aW5nID0gZmFsc2U7XHJcbiAgICAgIH1cclxuICAgIH0sXHJcbiAgfSxcclxufSk7XHJcbjwvc2NyaXB0PlxyXG4iXSwiZmlsZSI6IkQ6L3RlYWNoL3dlYi93ZWItdnVlL3NyYy92aWV3cy9wZXJzb24vU3R1ZGVudEluZm8udnVlIn0=
